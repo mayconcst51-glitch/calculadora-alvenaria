@@ -1,0 +1,2197 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de alvenaria</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Blocos, argamassa, mão de obra, medição, compras e proposta, também sem internet.">
+<meta name="theme-color" content="#245740">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Alvenaria">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eceeea;color:#20261f;font:16px/1.45 system-ui,"Segoe UI",sans-serif}
+main{max-width:940px;margin:auto;padding:24px 16px 48px}
+h1{font-size:26px;margin:0 0 20px}
+h2{font-size:18px;margin:0 0 14px}
+h3{font-size:15px;margin:20px 0 6px}
+.cols{display:grid;gap:16px;align-items:start}
+@media(min-width:800px){.cols{grid-template-columns:1fr 1fr}}
+section{background:#fff;border-radius:10px;padding:20px;min-width:0}
+label,.cab{font-size:13px;color:#525b50}
+input,select{width:100%;min-width:0;height:44px;padding:0 10px;font:inherit;color:inherit;background:#fff;border:1px solid #8b9488;border-radius:6px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid #2f6b4f;outline-offset:1px}
+textarea{width:100%;min-height:72px;padding:10px;font:inherit;color:inherit;background:#fff;border:1px solid #8b9488;border-radius:6px;resize:vertical}
+textarea:focus-visible{outline:3px solid #2f6b4f;outline-offset:1px}
+input[aria-invalid=true]{border:2px solid #b3261e}
+button{height:44px;font:inherit;color:#245740;background:#fff;border:1px solid #8b9488;border-radius:6px;cursor:pointer;padding:0 14px}
+.linha,.cab{display:grid;gap:8px;margin-bottom:8px}
+.p{grid-template-columns:1fr 1fr 44px}
+.v{grid-template-columns:1fr 1fr 1fr 44px}
+.linha button{padding:0}
+.vt{grid-template-columns:1fr 1fr .8fr 1.5fr 44px}
+@media(max-width:480px){.vt{grid-template-columns:1fr 1fr 1fr 44px}.linha.vt select{grid-area:2/1/3/4}.linha.vt{margin-bottom:14px}.cab.vt .so-largo{display:none}}
+.par{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px;align-items:end}
+dl{margin:0}
+dl div,.total{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #dfe3dc}
+dd{margin:0;white-space:nowrap;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.item{display:grid;grid-template-columns:minmax(0,1fr) 110px 110px;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #dfe3dc}
+@media(max-width:480px){.item{grid-template-columns:minmax(0,1fr) 84px 96px;gap:8px}}
+.item small{display:block;color:#525b50}
+.milheiro{grid-column:1/-1}
+.milheiro:empty{display:none}
+.item input,.item output{text-align:right;font-variant-numeric:tabular-nums}
+.total{font-size:20px;font-weight:700;border:0;padding-top:14px}
+.traco{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:end;gap:8px}
+.traco span,.traco output{display:flex;align-items:center;height:44px;font-weight:600}
+.dica{margin:0 0 8px}
+.rotulo{font-size:inherit;color:inherit}
+#aviso{color:#b3261e;font-weight:600;margin:0}
+#aviso:not(:empty){margin-bottom:12px}
+.nota{font-size:13px;color:#525b50;margin:12px 0 0}
+.acoes{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-top:8px}
+.acoes a,.acoes button{display:flex;align-items:center;justify-content:center;min-height:44px;height:auto;padding:6px 10px;text-align:center;text-decoration:none;color:#fff;background:#245740;border:1px solid #245740;border-radius:6px}
+.acoes a:focus-visible{outline:3px solid #2f6b4f;outline-offset:2px}
+.acoes a:not([href]),.acoes button:disabled{color:#525b50;background:#dfe3dc;border-color:#dfe3dc;cursor:default}
+.aviso-medidas{margin-top:8px}
+#passoapasso,#fases,#proposta,#comparacao,#medicao,#realizado{margin-top:16px}
+#fases h3{display:flex;justify-content:space-between;gap:12px}
+#fases h3 span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+#fases td small{display:block;color:#525b50}
+#fases a{display:inline-block;padding:12px 0;color:#245740}
+.etapa{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;align-items:end;padding:14px 0;border-bottom:1px solid #dfe3dc}
+.etapa>:is(:first-child,output){grid-column:1/-1}
+.etapa small{display:block;color:#525b50}
+.etapa output{display:flex;justify-content:space-between;gap:12px;font-variant-numeric:tabular-nums}
+.etapa output b{white-space:nowrap}
+@media(min-width:800px){.etapa{grid-template-columns:1.6fr 1fr 1fr 1.6fr}.etapa>:is(:first-child,output){grid-column:auto}.etapa output{min-height:44px;align-items:center}}
+#pagRegistrar{color:#fff;background:#245740;border-color:#245740}
+#pagLista button{padding:0;min-width:44px}
+#pagLista .botoes{margin:0;gap:4px;flex-wrap:nowrap;justify-content:flex-end}
+#pagLista .recibo,#pagLista .confirma{padding:0 8px}
+@media(max-width:599px){#pagLista .botoes{flex-direction:column;align-items:flex-end}}
+#medicao th small,#medicao td small{display:block;color:#525b50;overflow-wrap:anywhere}
+#medHistorico a{display:inline-block;padding:10px 0;color:#245740}
+.quatro{display:grid;gap:12px;grid-template-columns:1fr 1fr;align-items:end}
+@media(min-width:800px){.quatro{grid-template-columns:repeat(4,1fr)}}
+#realBlocos{display:contents}
+#realizado table{margin-top:14px}
+@media(max-width:480px){#realizado table{font-size:13px}#realizado :is(th,td){padding-left:6px!important}#realizado tr>:first-child{padding-left:0!important}}
+[hidden]{display:none!important}
+#obras{margin-bottom:8px}
+#listaLixeira{list-style:none;margin:0;padding:0}
+#listaLixeira li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid #dfe3dc}
+#listaLixeira span{min-width:0;overflow-wrap:anywhere}
+#listaLixeira small{display:block;color:#525b50}
+#listaLixeira button{flex:none}
+#abas{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;position:sticky;top:0;z-index:2;margin:0 -16px;padding:8px 16px;background:#eceeea}
+#abas button{padding:0 2px;font-size:14px;border-color:transparent;background:none}
+#abas [aria-selected=true]{color:#fff;background:#245740;border-color:#245740;font-weight:600}
+@media(min-width:600px){#abas button{font-size:16px}}
+.aba{margin-top:8px}
+.aba>section:first-child{margin-top:0!important}
+#enviar h2{margin-bottom:8px}
+#avisoAba{color:#b3261e;font-weight:600;margin:8px 0}
+.grupo{background:#f3f5f1;border-radius:6px;padding:12px;margin-bottom:16px}
+.grupo .par{margin-top:0}
+.tres{display:grid;gap:12px}
+@media(min-width:800px){.tres{grid-template-columns:1fr 1fr 1fr}}
+.botoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.msg:empty{display:none}
+dt small{display:block;color:#525b50}
+details{margin-top:12px;border:1px solid #dfe3dc;border-radius:6px;padding:0 12px}
+summary{cursor:pointer;padding:12px 0;font-weight:600;font-size:15px;color:#245740}
+details[open]{padding-bottom:14px}
+input[type=file]{height:auto;padding:8px}
+.sub{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #dfe3dc;font-weight:600;font-variant-numeric:tabular-nums}
+#passos{margin:0;padding-left:26px;font-variant-numeric:tabular-nums}
+#passos li{padding:7px 0 7px 4px;overflow-wrap:anywhere}
+#passos b{display:block}
+.pares{display:grid;gap:12px;margin-bottom:12px}
+@media(min-width:600px){.pares{grid-template-columns:1fr 1fr}}
+#cabA,#cabB{white-space:pre-line}
+:is(#fases,#comparacao,#medicao,#realizado) table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+:is(#fases,#comparacao,#medicao,#realizado) :is(th,td){padding:9px 0 9px 10px;border-bottom:1px solid #dfe3dc;text-align:right;font-weight:400}
+:is(#fases,#comparacao,#medicao,#realizado) tr>:first-child{padding-left:0;text-align:left}
+:is(#fases,#comparacao,#medicao,#realizado) :is(thead th,.forte>*){font-weight:700}
+#difTotal{font-weight:600;margin:14px 0 0}
+#folha{display:none}
+@media print{
+  @page{size:A4;margin:15mm}
+  body{background:#fff;color:#000}
+  main{display:none}
+  #folha{display:block}
+  #folha table{width:100%;border-collapse:collapse;margin:16px 0}
+  #folha th,#folha td{border:1px solid #777;padding:7px 9px;text-align:left}
+  #folha th:nth-child(n+2),#folha td:nth-child(n+2){text-align:right}
+  #folha p{margin:4px 0}
+  #folha h1{margin-bottom:10px}
+  #folha .assinaturas{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:64px;break-inside:avoid;text-align:center}
+  #folha .assinaturas span{border-top:1px solid #000;padding-top:6px}
+  #folha .texto{white-space:pre-line}
+  #folha h2{margin:20px 0 4px;break-after:avoid}
+  #folha ol{margin:6px 0 0;padding-left:24px;font-size:13px}
+  #folha li{padding:2px 0;break-inside:avoid}
+  #folha li b{display:block}
+}
+</style>
+</head>
+<body>
+<main>
+<h1>Calculadora de alvenaria</h1>
+<section id="obras">
+  <h2>Obra</h2>
+  <div class="tres">
+    <div><label for="obra">Obras salvas</label><select id="obra"></select></div>
+    <div><label for="obraNome">Nome da obra</label><input id="obraNome" maxlength="80" autocomplete="off"></div>
+    <div><label for="obraCliente">Cliente (opcional)</label><input id="obraCliente" maxlength="80" autocomplete="off"></div>
+  </div>
+  <div class="botoes"><button type="button" id="nova">Nova</button><button type="button" id="duplicar">Duplicar</button><button type="button" id="excluir">Excluir</button><button type="button" id="baixar">Baixar cópia</button><button type="button" id="abrirCopia">Abrir cópia</button></div>
+  <input type="file" id="arqCopia" accept=".json,application/json" aria-label="Arquivo com a cópia das obras" hidden>
+  <p class="nota msg" id="msgObra" role="status"></p>
+  <p class="nota" id="salvo"></p>
+  <details id="lixeira" hidden><summary id="tituloLixeira"></summary><ul id="listaLixeira"></ul></details>
+</section>
+<div id="abas" role="tablist" aria-label="Partes da calculadora">
+  <button type="button" role="tab" id="tab-orcamento" aria-controls="aba-orcamento" aria-selected="true">Orçamento</button>
+  <button type="button" role="tab" id="tab-compras" aria-controls="aba-compras" aria-selected="false" tabindex="-1">Compras</button>
+  <button type="button" role="tab" id="tab-obra" aria-controls="aba-obra" aria-selected="false" tabindex="-1">Obra</button>
+  <button type="button" role="tab" id="tab-cliente" aria-controls="aba-cliente" aria-selected="false" tabindex="-1">Cliente</button>
+</div>
+<p id="avisoAba" role="status" hidden></p>
+<div class="aba" role="tabpanel" id="aba-orcamento" aria-labelledby="tab-orcamento">
+<div class="cols">
+<section>
+  <h2>Dados</h2>
+  <div class="grupo">
+    <div class="par">
+      <div><label for="grupo">Grupo de paredes</label><select id="grupo" aria-describedby="dicaGrupo"></select></div>
+      <div><label for="grupoNome">Nome do grupo</label><input id="grupoNome" maxlength="40" autocomplete="off"></div>
+    </div>
+    <div class="botoes"><button type="button" id="novoGrupo">+ Grupo</button><button type="button" id="removerGrupo">Remover grupo</button></div>
+    <p class="nota" id="dicaGrupo">Cada grupo tem seu bloco, paredes, vãos, pilares e reboco. Exemplo: Externas e Internas. O resultado soma todos.</p>
+  </div>
+  <label for="bloco">Bloco ou tijolo</label>
+  <select id="bloco" aria-describedby="avisoMedidas"></select>
+  <p class="nota aviso-medidas" id="avisoMedidas">Confira as medidas com o fornecedor: elas variam de fábrica para fábrica e mudam a quantidade.</p>
+  <h3>Paredes</h3>
+  <div class="cab p"><span>Comprimento (m)</span><span>Altura (m)</span></div>
+  <div id="paredes"></div>
+  <button type="button" id="addParede">+ Parede</button>
+  <details id="importar">
+    <summary>Importar do Revit ou AutoCAD</summary>
+    <p class="nota dica">As medidas entram no grupo que está aberto.</p>
+    <p class="nota dica"><b>Revit:</b> crie uma tabela de paredes com Comprimento e Altura (ou Área) e exporte em Arquivo, Exportar, Relatórios, Tabela. Portas e janelas também servem, com Largura, Altura e Contagem.</p>
+    <p class="nota dica"><b>AutoCAD:</b> salve a planta como DXF. O melhor é ter uma camada só com o eixo das paredes, passando reto pelos vãos.</p>
+    <label for="impArq">Arquivo .txt, .csv ou .dxf</label><input type="file" id="impArq" accept=".txt,.csv,.dxf">
+    <div class="par">
+      <div><label for="impUn">Unidade do arquivo</label><select id="impUn"><option value="">Automática</option><option>m</option><option>cm</option><option>mm</option></select></div>
+    </div>
+    <div class="par" id="impDxf" hidden>
+      <div><label for="impCamada">Camada das paredes</label><select id="impCamada"></select></div>
+      <div><label for="impAlt">Altura das paredes (m)</label><input id="impAlt" inputmode="decimal" value="2,8"></div>
+      <div><label for="impDes">Desenho</label><select id="impDes"><option value="eixo">Uma linha por parede</option><option value="dupla">Duas linhas por parede</option></select></div>
+    </div>
+    <p class="nota msg" id="impMsg" role="status"></p>
+    <div class="botoes" id="impAcoes" hidden><button type="button" id="impTrocar">Substituir as atuais</button><button type="button" id="impSomar">Somar às atuais</button></div>
+  </details>
+  <h3>Portas e janelas a descontar</h3>
+  <div class="cab vt"><span>Largura (m)</span><span>Altura (m)</span><span>Qtd.</span><span class="so-largo">Tipo</span></div>
+  <div id="vaos"></div>
+  <button type="button" id="addVao">+ Vão</button>
+  <h3>Pilares e vigas a descontar</h3>
+  <p class="nota dica">Pilar: largura × altura. Viga: comprimento × altura. Não conte duas vezes o encontro dos dois.</p>
+  <div class="cab v"><span>Larg./comp. (m)</span><span>Altura (m)</span><span>Qtd.</span></div>
+  <div id="concreto"></div>
+  <button type="button" id="addConcreto">+ Pilar ou viga</button>
+  <div class="par">
+    <div><label for="junta">Junta (cm)</label><input id="junta" inputmode="decimal" value="1"></div>
+    <div><label for="perda">Perda de blocos (%)</label><input id="perda" inputmode="decimal" value="10"></div>
+    <div><label for="perdaArg">Perda extra de argamassa (%)</label><input id="perdaArg" inputmode="decimal" value="0" aria-describedby="dicaPerda"></div>
+  </div>
+  <p class="nota" id="dicaPerda">O consumo de argamassa do SINAPI já inclui a perda nas juntas. Use a perda extra só para sobras e desperdício.</p>
+  <h3>Traço da argamassa, em volume</h3>
+  <div class="traco">
+    <div><label for="cimentoParte">Cimento</label><output id="cimentoParte">1</output></div><span>:</span>
+    <div><label for="cal">Cal</label><input id="cal" inputmode="decimal" value="0" aria-describedby="dicaTraco"></div><span>:</span>
+    <div><label for="traco">Areia</label><input id="traco" inputmode="decimal" value="5" aria-describedby="dicaTraco"></div>
+  </div>
+  <p class="nota" id="dicaTraco">Sem cal, deixe 0. Exemplo com cal: 1 : 2 : 8.</p>
+  <h3><label for="verga" class="rotulo">Vergas e contravergas</label></h3>
+  <select id="verga" aria-describedby="dicaVerga">
+    <option value="pre">Pré-moldadas na obra</option>
+    <option value="loco">Moldadas no local</option>
+    <option value="sem">Não incluir</option>
+  </select>
+  <div class="par" id="campoVerga">
+    <div><label for="transpasse">Apoio de cada lado do vão (cm)</label><input id="transpasse" inputmode="decimal" value="20"></div>
+  </div>
+  <p class="nota" id="dicaVerga">Verga em todos os vãos; contraverga só nas janelas. Vale para a obra toda. A madeira da fôrma conta com reaproveitamento em outras peças. Vão maior que 1,5 m entra sempre como moldada no local. O aço é uma referência do SINAPI: confirme a armação com o responsável técnico.</p>
+  <p class="nota msg" id="avisoVerga" role="status"></p>
+  <h3><label for="reboco" class="rotulo">Chapisco e reboco</label></h3>
+  <select id="reboco">
+    <option value="sem">Sem chapisco e reboco</option>
+    <option value="i">Um lado, interno</option>
+    <option value="ii">Dois lados, internos</option>
+    <option value="ie">Um lado interno e um externo</option>
+    <option value="e">Um lado, externo</option>
+  </select>
+  <div class="par" id="campoInt">
+    <div><label for="espInt">Reboco interno (mm)</label><input id="espInt" inputmode="decimal" value="17,5"></div>
+    <div><label for="prodInt">Produção interna (m²/dia por pedreiro)</label><input id="prodInt" inputmode="decimal"></div>
+  </div>
+  <div class="par" id="campoExt">
+    <div><label for="espExt">Reboco externo (mm)</label><input id="espExt" inputmode="decimal" value="25"></div>
+    <div><label for="prodExt">Produção externa (m²/dia por pedreiro)</label><input id="prodExt" inputmode="decimal"></div>
+  </div>
+  <p class="nota" id="dicaReboco">Chapisco 1:3 e reboco 1:2:8, com consumo do SINAPI. A área inclui pilares e vigas. No chapisco, use areia grossa; ela está somada à areia da lista.</p>
+  <h3><label for="mo" class="rotulo">Mão de obra</label></h3>
+  <select id="mo"><option value="sim">Incluir no total</option><option value="nao">Não incluir no total</option></select>
+  <div class="par">
+    <div><label for="pedreiros">Pedreiros</label><input id="pedreiros" inputmode="numeric" value="2"></div>
+    <div><label for="serventes">Serventes</label><input id="serventes" inputmode="numeric" value="1"></div>
+    <div><label for="diaPed">Diária do pedreiro (R$)</label><input id="diaPed" inputmode="decimal" value="247,12"></div>
+    <div><label for="diaServ">Diária do servente (R$)</label><input id="diaServ" inputmode="decimal" value="209,60"></div>
+    <div><label for="prod">Paredes: m²/dia por pedreiro</label><input id="prod" inputmode="decimal" aria-describedby="dicaMO"></div>
+  </div>
+  <p class="nota" id="dicaMO">Valores iniciais do SINAPI 11/2026 para o RN, com dia de 8 horas e encargos incluídos na diária. Troque pela diária e pela produção da sua equipe; a produção é guardada para cada bloco.</p>
+  <h3><label for="bdi" class="rotulo">BDI (%)</label></h3>
+  <input id="bdi" inputmode="decimal" value="0" aria-describedby="dicaBdi">
+  <p class="nota" id="dicaBdi">Lucro, impostos, escritório e imprevistos, somados sobre o custo. O percentual depende da sua empresa.</p>
+</section>
+<section>
+  <h2>Resultado</h2>
+  <p id="aviso" role="alert"></p>
+  <dl>
+    <div><dt>Área das paredes</dt><dd id="rBruta"></dd></div>
+    <div><dt>Vãos descontados</dt><dd id="rVaos"></dd></div>
+    <div><dt>Pilares e vigas descontados</dt><dd id="rConcreto"></dd></div>
+    <div><dt>Área de alvenaria</dt><dd id="rLiquida"></dd></div>
+    <div id="linhaPorM2"><dt>Blocos por m²</dt><dd id="rPorM2"></dd></div>
+    <div><dt>Argamassa</dt><dd id="rArg"></dd></div>
+    <div id="linhaVerga"><dt>Vergas</dt><dd id="rVerga"></dd></div>
+    <div id="linhaContra"><dt>Contravergas</dt><dd id="rContra"></dd></div>
+    <div id="linhaReboco"><dt>Área de chapisco e reboco</dt><dd id="rReboco"></dd></div>
+    <div id="linhaArgReb"><dt>Argamassa de chapisco e reboco</dt><dd id="rArgReb"></dd></div>
+  </dl>
+  <div id="resumoGrupos"><h3>Alvenaria por grupo</h3><dl id="linhasGrupos"></dl></div>
+  <h3 id="tituloProducao">Produção da equipe</h3>
+  <dl>
+    <div><dt>Alvenaria</dt><dd id="mEquipe"></dd></div>
+    <div><dt>Fiadas<small id="dFiada"></small></dt><dd id="mFiadas"></dd></div>
+    <div><dt>Paredes<small id="dParede"></small></dt><dd id="mParedes"></dd></div>
+    <div><dt><span id="tPrazo">Prazo, em meias diárias</span><small id="dDias"></small></dt><dd id="mDias"></dd></div>
+  </dl>
+  <h3>Materiais e custo</h3>
+  <div id="itensBlocos"></div>
+  <div class="item"><div>Cimento<small id="qCimento"></small></div><input id="pCimento" inputmode="decimal" aria-label="Preço do saco de cimento, em reais" placeholder="R$/saco" value="45,00"><output id="cCimento"></output></div>
+  <div class="item" id="itemCal"><div>Cal<small id="qCal"></small></div><input id="pCal" inputmode="decimal" aria-label="Preço do saco de cal de 20 kg, em reais" placeholder="R$/saco" value="14,80"><output id="cCal"></output></div>
+  <div class="item"><div>Areia média<small id="qAreia"></small></div><input id="pAreia" inputmode="decimal" aria-label="Preço do metro cúbico de areia, em reais" placeholder="R$/m³" value="150,00"><output id="cAreia"></output></div>
+  <div id="itensVerga"></div>
+  <div class="sub"><span>Materiais</span><output id="cMateriais"></output></div>
+  <div class="sub" id="linhaMO"><span>Mão de obra</span><output id="cMO"></output></div>
+  <div class="sub" id="linhaCusto"><span>Custo total</span><output id="cCusto"></output></div>
+  <div class="sub" id="linhaBdi"><span id="tBdi">BDI</span><output id="cBdi"></output></div>
+  <div class="total"><span id="tTotal">Total</span><output id="total"></output></div>
+  <p class="nota dica" id="totalM2"></p>
+  <p class="nota">Toque no preço para usar o da sua loja. Os preços iniciais são do SINAPI 11/2026 para o Rio Grande do Norte. A areia não inclui transporte.</p>
+  <p class="nota">Argamassa pelo consumo do SINAPI para cada bloco, com colher ou palheta. <span id="foraDaConta"></span></p>
+</section>
+</div>
+<section id="passoapasso">
+  <h2>Conta passo a passo</h2>
+  <ol id="passos"></ol>
+  <p class="nota">Os números aparecem arredondados, mas o cálculo usa todas as casas.</p>
+</section>
+</div>
+<div class="aba" role="tabpanel" id="aba-compras" aria-labelledby="tab-compras" hidden>
+<section id="enviar">
+  <h2><label for="lista" class="rotulo">Enviar a lista</label></h2>
+  <select id="lista">
+    <option value="cotar">Sem preços, para cotar na loja</option>
+    <option value="fases">Sem preços, separada por fase</option>
+    <option value="cliente">Para o cliente, só o preço final</option>
+    <option value="precos">Com custos, para uso interno</option>
+  </select>
+  <p class="nota msg" id="avisoLista" role="status"></p>
+  <div class="acoes"><a id="zap" target="_blank" rel="noopener">WhatsApp</a><button type="button" id="pdf">Salvar PDF</button><button type="button" id="copiar">Copiar</button></div>
+  <p class="nota msg" id="msgLista" role="status"></p>
+</section>
+<section id="fases">
+  <h2>Compras por fase</h2>
+  <p class="nota dica">Compre nesta ordem. Cada fase já aproveita a sobra de cimento, cal e areia da anterior, e a soma é igual à da lista completa. As vergas vêm primeiro porque precisam estar prontas quando a parede chegar ao vão.</p>
+  <div id="listaFases"></div>
+  <p class="nota">O WhatsApp de cada fase vai sem preços, para cotar. Para enviar ou salvar em PDF todas as fases juntas, escolha “Sem preços, separada por fase” em Enviar a lista.</p>
+</section>
+<section id="comparacao">
+  <h2>Comparar blocos</h2>
+  <div class="pares">
+    <div><label for="compA">Primeiro bloco</label><select id="compA"></select></div>
+    <div><label for="compB">Segundo bloco</label><select id="compB"></select></div>
+  </div>
+  <table>
+    <thead><tr><th scope="col" id="escopoComp">Mesmas paredes</th><th scope="col" id="cabA"></th><th scope="col" id="cabB"></th></tr></thead>
+    <tbody id="linhasComp"></tbody>
+  </table>
+  <p id="difTotal"></p>
+  <p class="nota">Custo com a mesma equipe e o mesmo reboco, sem BDI. Para mudar o preço ou a produção de um bloco, selecione-o na aba Orçamento, em Dados, num grupo.</p>
+</section>
+</div>
+<div class="aba" role="tabpanel" id="aba-obra" aria-labelledby="tab-obra" hidden>
+<section id="medicao">
+  <h2>Medição por etapa</h2>
+  <p class="nota dica">Anote quanto de cada etapa está pronto até hoje, contando desde o começo da obra. A conta desconta o que já foi medido e mostra o valor desta medição. Vales e pagamentos ficam logo abaixo, com o saldo da equipe.</p>
+  <div id="medEtapas"></div>
+  <p class="nota msg" id="medAviso" role="status"></p>
+  <dl>
+    <div><dt>Mão de obra combinada, obra toda</dt><dd id="medTotal"></dd></div>
+    <div><dt>Já medido</dt><dd id="medAntes"></dd></div>
+    <div><dt>Falta executar depois desta medição</dt><dd id="medFalta"></dd></div>
+  </dl>
+  <div class="total"><span>Esta medição</span><output id="medAgora"></output></div>
+  <div class="botoes"><button type="button" id="medFechar">Fechar medição</button><button type="button" id="medDesfazer">Excluir a última</button></div>
+  <p class="nota msg" id="medMsg" role="status"></p>
+  <table id="medHistorico">
+    <thead><tr><th scope="col">Medições fechadas</th><th scope="col">Valor</th><th scope="col">Enviar</th></tr></thead>
+    <tbody id="medLinhas"></tbody>
+  </table>
+  <p class="nota">O preço sugerido é a mão de obra prevista, dividida entre as etapas pelo tempo de cada uma. Troque pelo valor combinado com a equipe. Ao fechar uma medição, os preços ficam fixos nesta obra até você mudar.</p>
+  <h3>Adiantamentos e pagamentos</h3>
+  <dl>
+    <div><dt>Medições fechadas</dt><dd id="pagMedido"></dd></div>
+    <div><dt>Adiantamentos</dt><dd id="pagVales"></dd></div>
+    <div><dt>Pagamentos</dt><dd id="pagPagos"></dd></div>
+  </dl>
+  <div class="total" id="pagSaldoLinha"><span id="pagRotulo"></span><output id="pagSaldo"></output></div>
+  <p class="nota msg dica" id="pagPrevia"></p>
+  <div class="quatro">
+    <div><label for="pagTipo">Tipo</label><select id="pagTipo"><option value="vale">Adiantamento</option><option value="pag">Pagamento</option></select></div>
+    <div><label for="pagValor">Valor (R$)</label><input id="pagValor" inputmode="decimal" autocomplete="off"></div>
+    <div><label for="pagData">Data</label><input id="pagData" type="date"></div>
+    <div><label for="pagQuem">Quem recebeu</label><input id="pagQuem" maxlength="80" autocomplete="off"></div>
+    <div><label for="pagObs">Anotação (opcional)</label><input id="pagObs" maxlength="80" autocomplete="off"></div>
+  </div>
+  <div class="botoes"><button type="button" id="pagRegistrar">Registrar</button><button type="button" id="pagTudo">Preencher com o saldo</button></div>
+  <p class="nota msg" id="pagMsg" role="status"></p>
+  <table id="pagLista">
+    <thead><tr><th scope="col">Data e tipo</th><th scope="col">Valor</th><th scope="col">Ações</th></tr></thead>
+    <tbody id="pagLinhas"></tbody>
+  </table>
+  <p class="nota">O saldo é o que já foi medido e fechado menos tudo o que a equipe recebeu. Quando ela recebeu mais do que foi medido, a diferença é descontada das próximas medições. A calculadora só anota: ela não faz o pagamento.</p>
+  <p class="nota">O recibo sai em PDF para a pessoa assinar. O nome de quem paga vem da proposta, na aba Cliente.</p>
+</section>
+<section id="realizado">
+  <h2>Real × previsto</h2>
+  <p class="nota dica">Quando a obra terminar, anote o que foi gasto. Preencha só o que souber. Antes, confira se as medidas, o traço e o número de pedreiros e serventes são os que aconteceram.</p>
+  <div class="quatro">
+    <div><label for="realDias">Dias na alvenaria, com vergas</label><input id="realDias" inputmode="decimal"></div>
+    <div id="campoRealReb"><label for="realDiasReb">Dias no chapisco e reboco</label><input id="realDiasReb" inputmode="decimal"></div>
+    <div id="realBlocos"></div>
+    <div><label for="realCimento">Sacos de cimento usados</label><input id="realCimento" inputmode="decimal"></div>
+    <div><label for="realAreia">Areia usada (m³)</label><input id="realAreia" inputmode="decimal"></div>
+  </div>
+  <p class="nota">Usado é o comprado menos o que sobrou. Dias são os da equipe inteira trabalhando; meio dia é 0,5. Saco aberto também pode ser fração, como 12,5.</p>
+  <table id="tabReal">
+    <thead><tr><th scope="col">Esta obra</th><th scope="col">Previsto</th><th scope="col">Real</th><th scope="col">Dif.</th></tr></thead>
+    <tbody id="linhasReal"></tbody>
+  </table>
+  <p class="nota msg" id="alertaReal" role="status"></p>
+  <div id="equipe">
+    <h3>Índices da minha equipe</h3>
+    <p class="nota dica" id="baseEquipe"></p>
+    <table>
+      <thead><tr><th scope="col">Índice</th><th scope="col">Minha equipe</th><th scope="col">Valor inicial</th></tr></thead>
+      <tbody id="linhasEquipe"></tbody>
+    </table>
+    <p class="nota" id="notaEquipe"></p>
+    <div class="botoes"><button type="button" id="usarEquipe">Usar estes índices nesta obra</button></div>
+    <p class="nota msg" id="msgEquipe" role="status"></p>
+  </div>
+</section>
+</div>
+<div class="aba" role="tabpanel" id="aba-cliente" aria-labelledby="tab-cliente" hidden>
+<section id="proposta">
+  <h2>Proposta para o cliente</h2>
+  <p class="nota dica">Gera um PDF com os serviços, o preço final, as condições e o espaço para assinatura. Seus custos, a diária e o BDI não aparecem. O nome do cliente vem do começo da página.</p>
+  <div class="pares">
+    <div><label for="propEmpresa">Sua empresa ou seu nome</label><input id="propEmpresa" maxlength="80" autocomplete="off"></div>
+    <div><label for="propDoc">CNPJ, CPF, CREA ou CAU (opcional)</label><input id="propDoc" maxlength="60" autocomplete="off"></div>
+    <div><label for="propContato">Telefone ou e-mail (opcional)</label><input id="propContato" maxlength="80" autocomplete="off"></div>
+    <div><label for="propLocal">Endereço da obra (opcional)</label><input id="propLocal" maxlength="120" autocomplete="off"></div>
+    <div><label for="propPrazo">Prazo</label><input id="propPrazo" maxlength="60" autocomplete="off"></div>
+    <div><label for="propValidade">Validade da proposta (dias)</label><input id="propValidade" maxlength="3" autocomplete="off" inputmode="numeric" placeholder="15"></div>
+    <div><label for="propPagamento">Forma de pagamento</label><textarea id="propPagamento" maxlength="400" placeholder="A combinar"></textarea></div>
+    <div><label for="propObs">Observações (opcional)</label><textarea id="propObs" maxlength="1500"></textarea></div>
+  </div>
+  <div class="total"><span>Preço na proposta</span><output id="propPreco"></output></div>
+  <p class="nota msg" id="propAviso" role="status"></p>
+  <div class="acoes"><button type="button" id="propPdf">Salvar proposta em PDF</button></div>
+</section>
+</div>
+</main>
+<div id="folha"></div>
+<script>
+// Medidas em metros. Traço em volume; consumos por m³ de argamassa (premissas ajustáveis).
+// Blocos de vedação: espessura × altura × comprimento. Preços SINAPI 11/2026, RN.
+// arg: m³ de argamassa por m² de parede, com junta de 1 cm e perda incorporada (caderno técnico SINAPI, AF_08/2026).
+// ped: horas de pedreiro por m², da mesma composição (o servente é metade).
+const BLOCOS = {
+  cer9x14x19: {tipo: 'cerâmico', esp: .09, alt: .14, comp: .19, preco: '0,79', arg: .0161561, ped: 1.6225376}, // insumo 7267, composição 103332
+  ceramico: {tipo: 'cerâmico', esp: .09, alt: .19, comp: .19, preco: '1,00', arg: .013953, ped: 1.6104449}, // insumo 7271, composição 103328
+  cer9x19x29: {tipo: 'cerâmico', esp: .09, alt: .19, comp: .29, preco: '1,56', arg: .0117499, ped: .7274989}, // insumo 7268, composição 103356
+  cer9x19x39: {tipo: 'cerâmico', esp: .09, alt: .19, comp: .39, preco: '1,85', arg: .0106483, ped: .6718506}, // insumo 44457, composição 103364
+  cer14x19x29: {tipo: 'cerâmico', esp: .14, alt: .19, comp: .29, preco: '1,78', arg: .0146604, ped: 1.0008605}, // insumo 44462, composição 103360
+  cer14x19x39: {tipo: 'cerâmico', esp: .14, alt: .19, comp: .39, preco: '2,30', arg: .013286, ped: .9146857}, // insumo 44463, composição 103368
+  con9x19x39: {tipo: 'de concreto', esp: .09, alt: .19, comp: .39, preco: '4,45', arg: .0092957, ped: .7369017}, // insumo 650, composição 103316
+  concreto: {tipo: 'de concreto', esp: .14, alt: .19, comp: .39, preco: '5,57', arg: .0110741, ped: .9797368}, // insumo 651, composição 103318
+  con19x19x39: {tipo: 'de concreto', esp: .19, alt: .19, comp: .39, preco: '6,90', arg: .0143172, ped: 1.0615803} // insumo 654, composição 103320
+};
+const medidas = b => [b.esp, b.alt, b.comp].map(m => Math.round(m * 100)).join(' × ');
+const nomeBloco = b => `Bloco ${b.tipo} ${medidas(b)} cm`;
+const AREIA_M3 = 1.15;
+// kg/m³, valores que resultam das composições de argamassa do SINAPI 11/2026 (ex.: 87292, traço 1:2:8)
+const CIMENTO_DENSIDADE = 1350;
+const CAL_DENSIDADE = 600;
+const SACO_CAL_KG = 20;
+const SACO_KG = 50;
+// Chapisco: composições 87879 (interno) e 87905 (externo, com vãos), argamassa 87313; materiais por m³.
+const CHAPISCO = {consumo: .0037, cimento: 427.7371627, areia: .950527};
+// Reboco (massa única 1:2:8): 104951 e 104958 (interno, 17,5 e 10 mm), 104217 (externo com andaime, 25 mm; variação por mm das fachadas 87775 e 87779).
+const MASSA = {cimento: 196.6318514, cal: 174.7838679, areia: 1.1652258}; // composição 87292, por m³
+const REBOCO = {int: {arg: mm => .0304 + (mm - 17.5) * .011 / 7.5, ped: .3906 + .0681},
+  ext: {arg: mm => .0314 + (mm - 25) * .00107, ped: .601 + .1724}};
+// Vergas e contravergas: caderno técnico SINAPI (AF_03/2024), por metro com o apoio incluído e 20% de perda de concreto.
+// Por espessura em cm: [concreto m³, fôrma m² já com reaproveitamento, argamassa m³, horas de pedreiro, horas de servente]
+const VERGAS = {
+  v: {pre: {10: [.01, .039, .0013, .041, .081], 15: [.015, .04, .0015, .049, .085], 20: [.021, .042, .0019, .056, .089]}, // 105022, 105021, 93184
+    loco: {10: [.021, .094, 0, .39, .195], 15: [.032, .104, 0, .501, .251], 20: [.043, .114, 0, .612, .306]}}, // 105024, 105023, 93187
+  c: {pre: {10: [.01, .038, .0013, .037, .079], 15: [.015, .039, .0015, .044, .083], 20: [.021, .039, .0019, .051, .086]}, // 105028, 105027, 93194
+    loco: {10: [.021, .076, 0, .213, .107], 15: [.032, .076, 0, .274, .137], 20: [.043, .076, 0, .335, .168]}} // 105030, 105029, 93197
+};
+const VAO_PRE = 1.5; // m, limite da verga pré-moldada no SINAPI
+const CONCRETO = {cimento: 322.6656859, areia: .7550377, brita: .5866649}; // composição 94970, fck 20 MPa, por m³
+// kg por metro de verga, perda no corte, kg por barra de 12 m, horas de armador e ajudante por kg (92801 e 92802)
+const ACO = {pre: {porM: .49, perda: 1.07, barra: .245 * 12, h: [.031, .0051]}, loco: {porM: .79, perda: 1.11, barra: .395 * 12, h: [.0162, .0026]}};
+const FORMA = {tabua: 4.448, sarrafo: 4.228, h: [.792, .179]}; // composição 92270, por m²; prego e desmoldante somam centavos por metro e ficam de fora
+const ESPACADOR_M = 6, PONTALETE_M = .203;
+// Preços SINAPI 11/2026, RN: insumos 4721, 32, 33, 6189, 4517, 39017 e 4491. A barra é o preço por kg vezes o peso.
+const ITENS_VERGA = {
+  Brita: {nome: 'Brita 1', un: 'm³', preco: '154,01'},
+  Aco63: {nome: 'Aço CA-50 6,3 mm (barra de 12 m)', curto: 'Aço 6,3 mm', un: 'barra', preco: '24,90'},
+  Aco8: {nome: 'Aço CA-50 8 mm (barra de 12 m)', curto: 'Aço 8 mm', un: 'barra', preco: '40,38'},
+  Tabua: {nome: 'Tábua 2,5 × 30 cm', un: 'm', preco: '31,97'},
+  Sarrafo: {nome: 'Sarrafo 2,5 × 7,5 cm', un: 'm', preco: '4,92'},
+  Espacador: {nome: 'Espaçador plástico, 2 cm', curto: 'Espaçador', un: 'un', preco: '0,30'},
+  Pontalete: {nome: 'Pontalete 7,5 × 7,5 cm', un: 'm', preco: '14,07'}
+};
+const FACES = {sem: {int: 0, ext: 0}, i: {int: 1, ext: 0}, ii: {int: 2, ext: 0}, ie: {int: 1, ext: 1}, e: {int: 0, ext: 1}};
+const HORAS_DIA = 8;
+
+function calcular({bloco, paredes, vaos, concreto, cal, traco, junta, perda, perdaArg, reboco, espInt, espExt, prod, prodInt, prodExt, pedreiros}) {
+  const b = BLOCOS[bloco], j = junta / 100, f = 1 + perda / 100, fArg = 1 + perdaArg / 100;
+  const bruta = paredes.reduce((s, [c, a]) => s + c * a, 0);
+  const soma = itens => itens.reduce((s, [l, a, q]) => s + l * a * q, 0);
+  const desconto = soma(vaos), estrutura = soma(concreto);
+  const liquida = bruta - desconto - estrutura;
+  const porM2 = 1 / ((b.comp + j) * (b.alt + j));
+  const argamassa = liquida * b.arg * junta * fArg; // consumo oficial é para 1 cm; proporcional à junta
+  const assent = {cimento: argamassa * AREIA_M3 / traco * CIMENTO_DENSIDADE,
+    cal: argamassa * AREIA_M3 * cal / traco * CAL_DENSIDADE, areia: argamassa * AREIA_M3};
+  // Reboca por cima de pilares e vigas: desconta só os vãos.
+  const faces = FACES[reboco], lado = bruta - desconto, areaReboco = lado * (faces.int + faces.ext);
+  const chapisco = areaReboco * CHAPISCO.consumo * fArg;
+  const massa = lado * (faces.int * REBOCO.int.arg(espInt) + faces.ext * REBOCO.ext.arg(espExt)) * fArg;
+  const diasParede = liquida / prod / pedreiros, diasReboco = lado * (faces.int / prodInt + faces.ext / prodExt) / pedreiros;
+  return {bruta, desconto, estrutura, liquida, porM2, argamassa, areaReboco, chapisco, massa, diasParede, diasReboco,
+    assentCimento: assent.cimento, assentCal: assent.cal, assentAreia: assent.areia, blocosExato: liquida * porM2 * f};
+}
+// Soma os grupos e só então arredonda para o que se compra e se paga.
+function totais(ds) {
+  const cima = x => Math.ceil(x - 1e-9), rs = ds.map(calcular), t = {rs, exato: {}, blocos: {}};
+  for (const k of ['bruta', 'desconto', 'estrutura', 'liquida', 'argamassa', 'areaReboco', 'chapisco', 'massa', 'diasParede', 'diasReboco', 'assentCimento', 'assentCal', 'assentAreia'])
+    t[k] = rs.reduce((s, r) => s + r[k], 0);
+  ds.forEach((d, i) => t.exato[d.bloco] = (t.exato[d.bloco] || 0) + rs[i].blocosExato);
+  for (const k in t.exato) t.blocos[k] = cima(t.exato[k]);
+  somarVergas(t, ds);
+  t.cimentoKg = t.assentCimento + t.chapisco * CHAPISCO.cimento + t.massa * MASSA.cimento + t.concreto * CONCRETO.cimento;
+  t.calKg = t.assentCal + t.massa * MASSA.cal;
+  t.sacos = cima(t.cimentoKg / SACO_KG);
+  t.sacosCal = cima(t.calKg / SACO_CAL_KG);
+  t.areia = Math.round((t.assentAreia + t.chapisco * CHAPISCO.areia + t.massa * MASSA.areia + t.concreto * CONCRETO.areia) * 100) / 100;
+  t.dias = cima((t.diasParede + t.diasReboco + t.diasVerga) * 2) / 2; // paga em meias diárias
+  return t;
+}
+
+function somarVergas(t, ds) {
+  const cima = x => Math.ceil(x - 1e-9), g = ds[0], metros = {pre: 0, loco: 0};
+  let forma = 0, pontalete = 0, hPed = 0, hServ = 0;
+  Object.assign(t, {pecas: {}, concreto: 0, argVerga: 0, maiorVao: 0});
+  ds.forEach((d, i) => {
+    const e = BLOCOS[d.bloco].esp, esp = e <= .1 ? 10 : e <= .15 ? 15 : 20, r = t.rs[i];
+    r.verga = r.contra = 0;
+    if (d.verga === 'sem') return;
+    for (const [largura, altura, qtd, tipo] of d.vaos) {
+      if (!(largura * altura * qtd > 0)) continue;
+      const m = (largura + 2 * d.transpasse / 100) * qtd, modo = d.verga === 'loco' || largura > VAO_PRE ? 'loco' : 'pre';
+      t.maiorVao = Math.max(t.maiorVao, largura);
+      for (const parte of tipo === 'janela' ? ['v', 'c'] : ['v']) {
+        const k = parte + modo + esp;
+        t.pecas[k] ||= {m: 0, coef: VERGAS[parte][modo][esp]};
+        t.pecas[k].m += m;
+        r[parte === 'v' ? 'verga' : 'contra'] += m;
+        metros[modo] += m;
+        if (parte + modo === 'vloco') pontalete += m * PONTALETE_M;
+      }
+    }
+  });
+  for (const {m, coef: [conc, fm, arg, ped, serv]} of Object.values(t.pecas)) {
+    t.concreto += m * conc; forma += m * fm; t.argVerga += m * arg; hPed += m * ped; hServ += m * serv;
+  }
+  const aco = {};
+  for (const modo in ACO) {
+    const kg = metros[modo] * ACO[modo].porM;
+    aco[modo] = kg * ACO[modo].perda; hPed += kg * ACO[modo].h[0]; hServ += kg * ACO[modo].h[1];
+  }
+  hPed += forma * FORMA.h[0]; hServ += forma * FORMA.h[1];
+  t.verga = t.rs.reduce((s, r) => s + r.verga, 0); t.contra = t.rs.reduce((s, r) => s + r.contra, 0);
+  t.metrosVerga = metros; t.acoKg = aco; t.forma = forma; t.hVerga = [hPed, hServ];
+  // assenta com a mesma argamassa dos blocos
+  t.argBlocos = t.argamassa; t.argamassa += t.argVerga;
+  t.assentCimento += t.argVerga * AREIA_M3 / g.traco * CIMENTO_DENSIDADE;
+  t.assentCal += t.argVerga * AREIA_M3 * g.cal / g.traco * CAL_DENSIDADE;
+  t.assentAreia += t.argVerga * AREIA_M3;
+  // pedreiros e serventes trabalham em paralelo: vale quem demora mais; sem servente, o pedreiro faz tudo
+  t.diasVerga = Math.max(...(g.serventes > 0 ? [hPed / g.pedreiros, hServ / g.serventes] : [(hPed + hServ) / g.pedreiros])) / HORAS_DIA;
+  t.extras = {Brita: Math.round(t.concreto * CONCRETO.brita * 100) / 100, Aco63: cima(aco.pre / ACO.pre.barra), Aco8: cima(aco.loco / ACO.loco.barra),
+    Tabua: cima(forma * FORMA.tabua), Sarrafo: cima(forma * FORMA.sarrafo), Espacador: cima((metros.pre + metros.loco) * ESPACADOR_M), Pontalete: cima(pontalete)};
+  if (t.concreto > 0 && !t.extras.Brita) t.extras.Brita = .01;
+}
+
+const $ = id => document.getElementById(id);
+$('itensVerga').append(...Object.entries(ITENS_VERGA).map(([k, x]) => {
+  const el = (tag, id, texto = '') => { const e = document.createElement(tag); if (id) e.id = id + k; e.textContent = texto; return e; };
+  const d = el('div', 'item'), n = el('div', '', x.curto || x.nome.replace(/ [\d].* cm$/, '')), i = el('input', 'p');
+  d.className = 'item'; n.append(el('small', 'q')); i.inputMode = 'decimal'; i.value = x.preco; i.placeholder = 'R$/' + x.un;
+  i.setAttribute('aria-label', `Preço por ${x.un}, ${x.nome}, em reais`);
+  d.append(n, i, el('output', 'c')); return d;
+}));
+// Cimento CP II-32: insumo 1379, R$ 0,90/kg. Cal hidratada CH-I: insumo 1106, R$ 0,74/kg. Areia média: insumo 370.
+const precoBloco = Object.fromEntries(Object.entries(BLOCOS).map(([k, b]) => [k, b.preco]));
+for (const id of ['bloco', 'compA', 'compB'])
+  for (const [k, b] of Object.entries(BLOCOS)) $(id).add(new Option(nomeBloco(b), k));
+const porDia = horas => (HORAS_DIA / horas).toFixed(2).replace('.', ',');
+const prodBloco = Object.fromEntries(Object.entries(BLOCOS).map(([k, b]) => [k, porDia(b.ped)]));
+$('prodInt').value = porDia(REBOCO.int.ped); $('prodExt').value = porDia(REBOCO.ext.ped);
+$('bloco').value = $('compA').value = 'ceramico';
+$('compB').value = 'concreto';
+const fmt = (n, d = 2) => n.toLocaleString('pt-BR', {maximumFractionDigits: d});
+const reais = n => n.toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'});
+
+// Aceita "2,80", "2.80" e "1.280,97". Vazio ou inválido vira NaN.
+function ler(el) {
+  let t = el.value.trim();
+  if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.');
+  return /^\d*\.?\d+$|^\d+\.$/.test(t) ? Number(t) : NaN;
+}
+function campo(el, min = 0) {
+  const n = ler(el), ok = n >= min;
+  el.setAttribute('aria-invalid', String(!ok));
+  return ok ? n : NaN;
+}
+function linha(onde, classe, nomes, valores) {
+  const d = document.createElement('div');
+  d.className = 'linha ' + classe;
+  nomes.forEach((nome, i) => {
+    const e = document.createElement('input');
+    e.inputMode = 'decimal'; e.value = valores[i] ?? '';
+    e.setAttribute('aria-label', nome);
+    d.append(e);
+  });
+  const x = document.createElement('button');
+  x.type = 'button'; x.textContent = '×';
+  x.setAttribute('aria-label', 'Remover linha');
+  x.onclick = () => { d.remove(); mudou(); };
+  d.append(x);
+  $(onde).append(d);
+}
+const parede = (...v) => linha('paredes', 'p', ['Comprimento da parede (m)', 'Altura da parede (m)'], v);
+const tipoDoVao = altura => altura >= 1.9 ? 'porta' : 'janela'; // palpite pela altura, quando a pessoa não escolheu
+function vao(...v) {
+  linha('vaos', 'vt', ['Largura do vão (m)', 'Altura do vão (m)', 'Quantidade'], v);
+  const d = $('vaos').lastChild, s = document.createElement('select'), altura = d.children[1];
+  s.setAttribute('aria-label', 'Tipo do vão');
+  s.append(new Option('Porta', 'porta'), new Option('Janela', 'janela'));
+  let escolhido = v[3] === 'porta' || v[3] === 'janela';
+  s.value = escolhido ? v[3] : tipoDoVao(ler(altura));
+  s.addEventListener('input', () => escolhido = true);
+  altura.addEventListener('input', () => { const a = ler(altura); if (!escolhido && a > 0) s.value = tipoDoVao(a); });
+  d.lastChild.before(s);
+}
+const pilarViga = (...v) => linha('concreto', 'v', ['Largura do pilar ou comprimento da viga (m)', 'Altura do pilar ou da viga (m)', 'Quantidade'], v);
+const linhas = id => [...$(id).children].map(d => [...d.querySelectorAll('input')].map(e => campo(e)));
+
+// ---- Grupos de paredes: o que está na tela é o grupo aberto; os outros ficam guardados como texto digitado ----
+let grupos = [], gi = 0;
+const nomeGrupo = i => grupos[i].nome.trim() || `Grupo ${i + 1}`;
+function lerGrupo() {
+  grupos[gi] = {nome: $('grupoNome').value, bloco: $('bloco').value, reboco: $('reboco').value,
+    listas: Object.fromEntries(Object.keys(LISTAS).map(id => [id, [...$(id).children].map(l => [...l.querySelectorAll('input,select')].map(e => e.value))]))};
+}
+function abrirGrupo(i) {
+  gi = i;
+  const g = grupos[i];
+  $('grupoNome').value = g.nome; $('bloco').value = g.bloco; $('reboco').value = g.reboco;
+  for (const id in LISTAS) { $(id).replaceChildren(); g.listas[id].forEach(v => LISTAS[id](...v)); }
+  $('removerGrupo').textContent = 'Remover grupo';
+  doBloco();
+}
+function linhasDeBloco(chaves) { // recria só quando muda o conjunto de blocos, para não perder o foco
+  const onde = $('itensBlocos');
+  if (onde.dataset.chaves !== chaves.join()) {
+    onde.dataset.chaves = chaves.join();
+    onde.replaceChildren(...chaves.map(k => {
+      const el = (tag, id, texto = '') => { const e = document.createElement(tag); if (id) e.id = id + k; e.textContent = texto; return e; };
+      const d = el('div'), nome = el('div', '', 'Blocos'), i = el('input', 'pBloco_');
+      d.className = 'item';
+      if (chaves.length > 1) nome.append(el('small', '', `${BLOCOS[k].tipo.replace('de ', '')} ${medidas(BLOCOS[k]).replaceAll(' ', '')}`));
+      nome.append(el('small', 'qBloco_'));
+      i.inputMode = 'decimal'; i.placeholder = 'R$/un';
+      i.setAttribute('aria-label', `Preço de cada unidade, ${nomeBloco(BLOCOS[k])}, em reais`);
+      i.addEventListener('input', () => precoBloco[k] = i.value);
+      const mil = el('small', 'mil_'); mil.className = 'milheiro';
+      d.append(nome, i, el('output', 'cBloco_'), mil);
+      return d;
+    }));
+  }
+  for (const k of chaves) if ($('pBloco_' + k).value !== precoBloco[k]) $('pBloco_' + k).value = precoBloco[k];
+}
+
+function atualizar() {
+  lerGrupo();
+  for (const id in LISTAS) linhas(id); // marca na tela os campos inválidos do grupo aberto
+  const geral = {cal: campo($('cal')), traco: campo($('traco'), 1),
+    junta: campo($('junta')), perda: campo($('perda')), perdaArg: campo($('perdaArg')),
+    espInt: campo($('espInt'), 5), espExt: campo($('espExt'), 5),
+    prodInt: campo($('prodInt'), .1), prodExt: campo($('prodExt'), .1),
+    pedreiros: campo($('pedreiros'), 1), serventes: campo($('serventes')), verga: $('verga').value,
+    transpasse: campo($('transpasse')), bdi: campo($('bdi'))};
+  campo($('prod'), .1);
+  const num = (t, min = 0) => { const n = ler({value: String(t)}); return n >= min ? n : NaN; };
+  const ds = grupos.map(g => ({...geral, bloco: g.bloco, reboco: g.reboco, prod: num(prodBloco[g.bloco], .1),
+    ...Object.fromEntries(Object.entries(g.listas).map(([id, ls]) => [id, ls.map(l => l.map((x, i) => i < 3 ? num(x) : x))]))}));
+  const varios = ds.length > 1, usa = lado => ds.some(d => FACES[d.reboco][lado]);
+  $('campoInt').hidden = !usa('int'); $('campoExt').hidden = !usa('ext'); $('dicaReboco').hidden = !(usa('int') || usa('ext'));
+  const ruim = ds.findIndex(d => ['paredes', 'vaos', 'concreto', 'prod'].some(k => [d[k]].flat(2).some(Number.isNaN)));
+  let aviso = '';
+  if (Object.values(geral).some(Number.isNaN)) aviso = 'Preencha os campos marcados com um número válido.';
+  else if (ruim >= 0) aviso = (varios ? nomeGrupo(ruim) + ': p' : 'P') + 'reencha os campos marcados com um número válido.';
+  const t = aviso ? null : totais(ds);
+  if (t) {
+    const i = t.rs.findIndex(r => r.desconto + r.estrutura > r.bruta);
+    if (i >= 0) aviso = (varios ? nomeGrupo(i) + ': o' : 'O') + 's descontos somam mais que a área das paredes.';
+  }
+  $('aviso').textContent = aviso;
+  const ok = !aviso, põe = (id, f) => $(id).textContent = ok ? f() : '–';
+  const chaves = Object.keys(BLOCOS).filter(k => ds.some(d => d.bloco === k));
+  linhasDeBloco(chaves);
+  põe('rBruta', () => fmt(t.bruta) + ' m²');
+  põe('rVaos', () => fmt(t.desconto) + ' m²');
+  põe('rConcreto', () => fmt(t.estrutura) + ' m²');
+  põe('rLiquida', () => fmt(t.liquida) + ' m²');
+  $('linhaPorM2').hidden = chaves.length > 1;
+  põe('rPorM2', () => fmt(t.rs[gi].porM2));
+  põe('rArg', () => fmt(t.argamassa, 3) + ' m³');
+  $('linhaReboco').hidden = $('linhaArgReb').hidden = !(ok && t.areaReboco);
+  põe('rReboco', () => fmt(t.areaReboco) + ' m²');
+  const temVerga = ok && t.verga > 0;
+  $('campoVerga').hidden = geral.verga === 'sem';
+  $('linhaVerga').hidden = !temVerga; $('linhaContra').hidden = !(ok && t.contra > 0);
+  põe('rVerga', () => fmt(t.verga) + ' m');
+  põe('rContra', () => fmt(t.contra) + ' m');
+  $('avisoVerga').textContent = temVerga && t.maiorVao > VAO_PRE ? `Há vão de ${fmt(t.maiorVao)} m. Peça o dimensionamento dessa verga ao responsável técnico: o consumo aqui pode ser insuficiente.` : '';
+  $('foraDaConta').textContent = foraDaConta(temVerga);
+  põe('rArgReb', () => fmt(t.chapisco + t.massa, 3) + ' m³');
+  põe('qCimento', () => plural(t.sacos, 'saco') + ' de 50 kg');
+  $('itemCal').hidden = !(ok && t.calKg > 0);
+  põe('qCal', () => plural(t.sacosCal, 'saco') + ' de 20 kg');
+  põe('qAreia', () => fmt(t.areia) + ' m³');
+
+  $('resumoGrupos').hidden = !varios;
+  $('linhasGrupos').replaceChildren(...(varios ? ds : []).map((d, i) => {
+    const l = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd'), s = document.createElement('small');
+    dt.textContent = nomeGrupo(i); s.textContent = nomeBloco(BLOCOS[d.bloco]) + (d.reboco === 'sem' ? '' : ', com reboco'); dt.append(s);
+    dd.textContent = ok ? fmt(t.rs[i].liquida) + ' m²' : '–'; l.append(dt, dd); return l;
+  }));
+
+  // Produção: médias das paredes do grupo aberto; o prazo é da obra toda
+  const d = ds[gi], r = t?.rs[gi], n = d.paredes.length, temArea = ok && r.liquida > 0;
+  const prod = (id, f) => $(id).textContent = temArea ? f() : '–';
+  const compMedio = d.paredes.reduce((s, p) => s + p[0], 0) / n, fiada = BLOCOS[d.bloco].alt + d.junta / 100;
+  $('tituloProducao').textContent = 'Produção da equipe' + (varios ? ', ' + nomeGrupo(gi) : '');
+  prod('mEquipe', () => fmt(d.prod * d.pedreiros, 1) + ' m² por dia');
+  prod('mFiadas', () => fmt(d.prod * d.pedreiros / (compMedio * fiada), 1) + ' por dia');
+  prod('mParedes', () => fmt(d.prod * d.pedreiros * n / r.liquida, 1) + ' por dia');
+  $('dParede').textContent = temArea ? `parede média: ${fmt(compMedio)} m, ${fmt(r.liquida / n)} m²` : '';
+  $('dFiada').textContent = temArea ? `numa parede de ${fmt(compMedio)} m; cada fiada sobe ${fmt(fiada * 100, 1)} cm` : '';
+  $('tPrazo').textContent = varios ? 'Prazo da obra toda, em meias diárias' : 'Prazo, em meias diárias';
+  põe('mDias', () => plural(t.dias, 'dia'));
+  const etapas = ok ? [['paredes', t.diasParede], ['vergas', t.diasVerga], ['reboco', t.diasReboco]].filter(e => e[1] >= .05) : [];
+  $('dDias').textContent = etapas.length > 1 ? etapas.map(([n, x]) => `${n} ${fmt(x, 1)}`).join(' + ') : '';
+
+  const precos = Object.fromEntries(['Cimento', 'Cal', 'Areia'].map(k => [k, campo($('p' + k))]));
+  precos.extras = Object.fromEntries(Object.keys(ITENS_VERGA).map(k => [k, campo($('p' + k))]));
+  precos.blocos = Object.fromEntries(chaves.map(k => [k, campo($('pBloco_' + k))]));
+  const diaria = {ped: campo($('diaPed')), serv: campo($('diaServ'))};
+  const c = ok ? custos(t, geral, precos, diaria) : null;
+  const valor = x => c && Number.isFinite(x) ? reais(x) : '–';
+  for (const k of chaves) {
+    põe('qBloco_' + k, () => fmt(t.blocos[k]) + ' un');
+    $('cBloco_' + k).textContent = valor(c?.blocos[k]);
+    const fechado = ok && BLOCOS[k].tipo === 'cerâmico' ? Math.ceil(t.blocos[k] / 1000) * 1000 : 0;
+    $('mil_' + k).textContent = fechado ? `Milheiro fechado: ${fmt(fechado)}` + (fechado > t.blocos[k] ? ` (sobram ${fmt(fechado - t.blocos[k])})` : '') : '';
+  }
+  for (const k of ['Cimento', 'Cal', 'Areia']) $('c' + k).textContent = valor(c?.[k]);
+  for (const k in ITENS_VERGA) {
+    $('item' + k).hidden = !(ok && t.extras[k] > 0);
+    põe('q' + k, () => qtdExtra(k, t.extras[k]) + (/^Aco/.test(k) ? ' de 12 m' : ''));
+    $('c' + k).textContent = valor(c?.extras[k]);
+  }
+  $('cMateriais').textContent = valor(c?.materiais);
+  $('linhaMO').hidden = !comMO();
+  $('cMO').textContent = valor(c?.mo);
+  const temBdi = geral.bdi > 0;
+  $('linhaCusto').hidden = $('linhaBdi').hidden = !temBdi;
+  $('cCusto').textContent = valor(c?.total);
+  $('tBdi').textContent = temBdi ? `BDI, ${fmt(geral.bdi)}%` : 'BDI';
+  $('cBdi').textContent = valor(c?.bdi);
+  $('tTotal').textContent = temBdi ? 'Preço ao cliente' : 'Total';
+  $('total').textContent = !ok ? '–' : Number.isNaN(c.preco) ? 'Informe os preços' : reais(c.preco);
+  $('totalM2').textContent = ok && t.liquida > 0 && !Number.isNaN(c.preco) ? reais(c.preco / t.liquida) + ' por m² de parede' : '';
+  $('avisoLista').textContent = $('lista').value === 'precos' ? 'Mostra seus custos' + (temBdi ? ' e o BDI' : '') + '. Não envie ao cliente.'
+    : $('lista').value === 'cliente' && !temBdi ? 'O BDI está em 0%: o preço do cliente será igual ao seu custo.' : '';
+  montarPassos(ok ? t : null, ds, c, diaria);
+  montarLista(ok ? t : null, c, ds, diaria, chaves); // depois dos passos, que entram no PDF
+  comparar(ok ? d : null, precos, diaria);
+  avisarAba();
+  montarMedicao(ok ? t : null, ds, c);
+  conferirProposta(ok ? t : null, ds, c);
+  compararReal(ok ? t : null, c, chaves);
+  listarGrupos();
+}
+// ---- Abas ----
+const ABAS = ['orcamento', 'compras', 'obra', 'cliente'];
+let aba = 'orcamento';
+function avisarAba() { // o erro aparece no Resultado; nas outras abas, diz onde corrigir
+  const e = $('avisoAba'), texto = $('aviso').textContent;
+  e.hidden = !texto || aba === 'orcamento';
+  e.textContent = e.hidden ? '' : 'Na aba Orçamento: ' + texto;
+}
+function abrirAba(nova, focar) {
+  if (!ABAS.includes(nova)) return;
+  const mudouAba = nova !== aba; aba = nova;
+  for (const k of ABAS) {
+    $('aba-' + k).hidden = k !== aba;
+    $('tab-' + k).setAttribute('aria-selected', String(k === aba)); $('tab-' + k).tabIndex = k === aba ? 0 : -1;
+  }
+  if (focar) $('tab-' + aba).focus({preventScroll: true});
+  const topo = $('obras').getBoundingClientRect().bottom + scrollY + 8;
+  if (mudouAba && scrollY > topo) scrollTo(0, topo); // cada aba começa do início, com a barra no alto
+  try { sessionStorage.setItem('calculadora-alvenaria-aba', aba); } catch {}
+  avisarAba();
+}
+for (const [i, k] of ABAS.entries()) {
+  $('tab-' + k).onclick = () => abrirAba(k);
+  $('tab-' + k).onkeydown = e => {
+    const n = {ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: ABAS.length - 1}[e.key];
+    if (n !== undefined) { e.preventDefault(); abrirAba(ABAS[(n + ABAS.length) % ABAS.length], true); }
+  };
+}
+function listarGrupos() {
+  $('grupo').replaceChildren(...grupos.map((g, i) => new Option(nomeGrupo(i), i)));
+  $('grupo').value = gi;
+  $('removerGrupo').hidden = grupos.length < 2;
+}
+
+const qtdExtra = (k, n) => ITENS_VERGA[k].un === 'barra' ? plural(n, 'barra') : `${fmt(n)} ${ITENS_VERGA[k].un}`;
+const foraDaConta = temVerga => `Não inclui frete, ${temVerga ? '' : 'vergas, '}telas de amarração nem pintura.`;
+const comMO = () => $('mo').value === 'sim';
+const plural = (n, nome) => `${fmt(n)} ${nome}${n <= 1 ? '' : 's'}`;
+function custos(t, d, p, diaria) {
+  const cent = n => Math.round(n * 100) / 100;
+  const c = {blocos: {}, Cimento: cent(t.sacos * p.Cimento), Cal: t.calKg > 0 ? cent(t.sacosCal * p.Cal) : 0, Areia: cent(t.areia * p.Areia)};
+  let soma = 0;
+  for (const k in t.blocos) soma += c.blocos[k] = cent(t.blocos[k] * p.blocos[k]);
+  c.extras = {};
+  for (const k in t.extras) soma += c.extras[k] = t.extras[k] > 0 ? cent(t.extras[k] * p.extras[k]) : 0;
+  c.materiais = cent(soma + c.Cimento + c.Cal + c.Areia);
+  c.porDia = d.pedreiros * diaria.ped + d.serventes * diaria.serv;
+  c.mo = cent(t.dias * c.porDia);
+  c.total = comMO() ? cent(c.materiais + c.mo) : c.materiais;
+  c.bdi = cent(c.total * d.bdi / 100);
+  c.preco = cent(c.total + c.bdi);
+  return c;
+}
+
+function montarPassos(t, ds, c, diaria) {
+  const lista = [];
+  if (t) {
+    const m = n => fmt(n, 3), kg = n => fmt(n, 1) + ' kg', varios = ds.length > 1, g = ds[0];
+    const temReb = t.areaReboco > 0, temVerga = t.verga > 0, extra = temReb || temVerga, temCal = g.cal > 0, junto = varios || extra; // junto: soma parcelas antes de virar saco
+    const areas = itens => itens.length > 20 ? `soma de ${itens.length} itens`
+      : itens.map(([l, a, q = 1]) => (q === 1 ? '' : fmt(q) + ' × ') + `${m(l)} × ${m(a)}`).join(' + ') || '0';
+    const perda = n => n ? ` + ${fmt(n)}%` : '';
+    const sacos = plural(t.sacos, 'saco') + ' de 50 kg', sacosCal = plural(t.sacosCal, 'saco') + ' de 20 kg';
+    const doAssent = junto ? ' do assentamento' : '';
+    ds.forEach((d, i) => {
+      const r = t.rs[i], b = BLOCOS[d.bloco], j = d.junta / 100;
+      const add = (nome, conta) => lista.push([(varios ? nomeGrupo(i) + ': ' : '') + nome, conta]);
+      const menosVaos = d.vaos.length ? ' − ' + fmt(r.desconto) : '';
+      add('Área das paredes', `${areas(d.paredes)} = ${fmt(r.bruta)} m²`);
+      if (d.vaos.length) add('Portas e janelas', `${areas(d.vaos)} = ${fmt(r.desconto)} m²`);
+      if (d.concreto.length) add('Pilares e vigas', `${areas(d.concreto)} = ${fmt(r.estrutura)} m²`);
+      if (d.vaos.length || d.concreto.length) add('Área de alvenaria', fmt(r.bruta) + menosVaos
+        + (d.concreto.length ? ' − ' + fmt(r.estrutura) : '') + ` = ${fmt(r.liquida)} m²`);
+      add('Blocos por m², com a junta', `1 ÷ (${m(b.comp + j)} × ${m(b.alt + j)}) = ${fmt(r.porM2)}`);
+      const exato = fmt(r.blocosExato, 1), un = fmt(t.blocos[d.bloco]);
+      add('Blocos', `${fmt(r.liquida)} × ${fmt(r.porM2)}${perda(d.perda)} = ${exato}` + (varios || exato === un ? ' un' : `, arredondado para ${un}`));
+      add('Argamassa, consumo SINAPI por m²', `${fmt(r.liquida)} × ${fmt(b.arg, 5)}` + (d.junta === 1 ? '' : ` × ${fmt(d.junta)} (junta)`) + `${perda(d.perdaArg)} = ${m(r.argamassa)} m³`);
+      if (r.verga > 0) {
+        const ap = 2 * d.transpasse / 100, vs = d.vaos.filter(([l, a, q]) => l * a * q > 0);
+        const soma = itens => itens.length > 20 ? `soma de ${itens.length} itens` : itens.map(([l, , q]) => (q === 1 ? '' : fmt(q) + ' × ') + `(${m(l)} + ${m(ap)})`).join(' + ');
+        add(`Vergas, com ${fmt(d.transpasse)} cm de apoio de cada lado`, `${soma(vs)} = ${fmt(r.verga)} m`);
+        if (r.contra > 0) add('Contravergas, só nas janelas', `${soma(vs.filter(v => v[3] === 'janela'))} = ${fmt(r.contra)} m`);
+      }
+      if (r.areaReboco > 0) {
+        const f = FACES[d.reboco], area1 = fmt(r.areaReboco / (f.int + f.ext));
+        add('Área de chapisco e reboco, com pilares e vigas', `${menosVaos ? `(${fmt(r.bruta)}${menosVaos})` : fmt(r.bruta)} × ${f.int + f.ext} ${f.int + f.ext > 1 ? 'lados' : 'lado'} = ${fmt(r.areaReboco)} m²`);
+        add('Argamassa do chapisco, 1:3', `${fmt(r.areaReboco)} × ${fmt(CHAPISCO.consumo, 4)}${perda(d.perdaArg)} = ${m(r.chapisco)} m³`);
+        const lados = [];
+        if (f.int) lados.push(`${f.int > 1 ? f.int + ' × ' : ''}${area1} × ${fmt(REBOCO.int.arg(d.espInt), 4)}`);
+        if (f.ext) lados.push(`${area1} × ${fmt(REBOCO.ext.arg(d.espExt), 4)}`);
+        add('Argamassa do reboco, 1:2:8', (lados.length > 1 && d.perdaArg ? `(${lados.join(' + ')})` : lados.join(' + ')) + `${perda(d.perdaArg)} = ${m(r.massa)} m³`);
+      }
+    });
+    if (varios) {
+      for (const k in t.blocos) {
+        const partes = ds.map((d, i) => d.bloco === k ? fmt(t.rs[i].blocosExato, 1) : '').filter(Boolean);
+        lista.push([nomeBloco(BLOCOS[k]), `${partes.join(' + ')}${partes.length > 1 ? ` = ${fmt(t.exato[k], 1)}` : ''}${fmt(t.exato[k], 1) === fmt(t.blocos[k]) ? '' : `, arredondado para ${fmt(t.blocos[k])}`} un`]);
+      }
+      lista.push(['Argamassa de assentamento, todos os grupos', t.rs.map(r => m(r.argamassa)).join(' + ') + ` = ${m(t.argBlocos)} m³`]);
+      if (temReb) {
+        const rs = t.rs.filter(r => r.areaReboco > 0);
+        if (rs.length > 1) {
+          lista.push(['Argamassa do chapisco, todos os grupos', rs.map(r => m(r.chapisco)).join(' + ') + ` = ${m(t.chapisco)} m³`]);
+          lista.push(['Argamassa do reboco, todos os grupos', rs.map(r => m(r.massa)).join(' + ') + ` = ${m(t.massa)} m³`]);
+        }
+      }
+    }
+    if (temVerga) {
+      const pecas = Object.values(t.pecas), soma = (i, casas) => pecas.filter(x => x.coef[i]).map(x => `${fmt(x.m)} × ${fmt(x.coef[i], casas)}`).join(' + ');
+      lista.push(['Concreto das vergas e contravergas', `${soma(0, 3)} = ${m(t.concreto)} m³`]);
+      for (const [modo, nome, k] of [['pre', '6,3 mm', 'Aco63'], ['loco', '8 mm', 'Aco8']]) if (t.metrosVerga[modo] > 0)
+        lista.push([`Aço de ${nome}, com perda no corte`, `${fmt(t.metrosVerga[modo])} m × ${fmt(ACO[modo].porM)} kg × ${fmt(ACO[modo].perda)} = ${kg(t.acoKg[modo])}, ou ${plural(t.extras[k], 'barra')} de 12 m`]);
+      lista.push(['Brita', `${m(t.concreto)} × ${fmt(CONCRETO.brita, 3)} = ${fmt(t.extras.Brita)} m³`]);
+      lista.push(['Fôrma, já com reaproveitamento', `${soma(1, 3)} = ${m(t.forma)} m², ou ${fmt(t.extras.Tabua)} m de tábua e ${fmt(t.extras.Sarrafo)} m de sarrafo`]);
+      if (t.argVerga > 0) {
+        lista.push(['Argamassa para assentar as vergas', `${soma(2, 4)} = ${m(t.argVerga)} m³`]);
+        lista.push(['Argamassa de assentamento, total', `${m(t.argBlocos)} + ${m(t.argVerga)} = ${m(t.argamassa)} m³`]);
+      }
+    }
+    lista.push(['Cimento' + doAssent, `${m(t.argamassa)} × ${fmt(AREIA_M3)} ÷ ${fmt(g.traco)} × ${fmt(CIMENTO_DENSIDADE)} kg/m³ = ${kg(t.assentCimento)}` + (extra ? '' : `, ou ${sacos}`)]);
+    if (temCal) lista.push(['Cal' + doAssent, `${m(t.argamassa)} × ${fmt(AREIA_M3)} × ${fmt(g.cal)} ÷ ${fmt(g.traco)} × ${fmt(CAL_DENSIDADE)} kg/m³ = ${kg(t.assentCal)}` + (extra ? '' : `, ou ${sacosCal}`)]);
+    lista.push(['Areia' + doAssent, `${m(t.argamassa)} × ${fmt(AREIA_M3)} = ${fmt(t.assentAreia)} m³`]);
+    if (extra) {
+      const parcelas = (assent, k, casas) => [assent, ...(temReb ? [...(CHAPISCO[k] ? [`${m(t.chapisco)} × ${fmt(CHAPISCO[k], casas)}`] : []), `${m(t.massa)} × ${fmt(MASSA[k], casas)}`] : []),
+        ...(temVerga && CONCRETO[k] ? [`${m(t.concreto)} × ${fmt(CONCRETO[k], casas)}`] : [])].filter(Boolean).join(' + ');
+      lista.push(['Cimento total', `${parcelas(kg(t.assentCimento), 'cimento', 1)} = ${kg(t.cimentoKg)}, ou ${sacos}`]);
+      if (t.calKg > 0) lista.push(['Cal total', `${parcelas(temCal ? kg(t.assentCal) : '', 'cal', 1)} = ${kg(t.calKg)}, ou ${sacosCal}`]);
+      lista.push(['Areia total', `${parcelas(fmt(t.assentAreia), 'areia', 2)} = ${fmt(t.areia)} m³`]);
+    }
+    if (!Number.isNaN(c.materiais)) lista.push(['Custo dos materiais', [...Object.values(c.blocos), c.Cimento, ...(t.calKg > 0 ? [c.Cal] : []), c.Areia, ...Object.values(c.extras).filter(x => x !== 0)].map(reais).join(' + ') + ` = ${reais(c.materiais)}`, 'custo']);
+    if (comMO()) {
+      const partes = [];
+      ds.forEach((d, i) => {
+        const r = t.rs[i], f = FACES[d.reboco], a = r.bruta - r.desconto;
+        partes.push(`${fmt(r.liquida)} ÷ ${fmt(d.prod)}`);
+        if (f.int) partes.push(`${fmt(a * f.int)} ÷ ${fmt(d.prodInt)}`);
+        if (f.ext) partes.push(`${fmt(a)} ÷ ${fmt(d.prodExt)}`);
+      });
+      if (temVerga) lista.push(['Dias das vergas, pelo mais demorado', `pedreiro ${fmt(t.hVerga[0], 1)} h, servente ${fmt(t.hVerga[1], 1)} h, em dias de ${HORAS_DIA} h para a equipe = ${fmt(t.diasVerga)}`, 'custo']);
+      lista.push(['Dias de trabalho', `(${partes.join(' + ')}) ÷ ${plural(g.pedreiros, 'pedreiro')}${temVerga ? ` + ${fmt(t.diasVerga)}` : ''} = ${fmt(t.diasParede + t.diasReboco + t.diasVerga)}, arredondado para ${plural(t.dias, 'dia')}`, 'custo']);
+      if (!Number.isNaN(c.mo)) lista.push(['Mão de obra', `${fmt(t.dias)} × (${fmt(g.pedreiros)} × ${reais(diaria.ped)} + ${fmt(g.serventes)} × ${reais(diaria.serv)}) = ${reais(c.mo)}`, 'custo']);
+      if (!Number.isNaN(c.total)) lista.push([g.bdi ? 'Custo total' : 'Total', `${reais(c.materiais)} + ${reais(c.mo)} = ${reais(c.total)}`, 'custo']);
+    }
+    if (g.bdi && !Number.isNaN(c.preco)) lista.push(['Preço ao cliente, com BDI', `${reais(c.total)} + ${fmt(g.bdi)}% = ${reais(c.preco)}`, 'custo']);
+  }
+  $('passos').replaceChildren(...lista.map(([nome, conta, classe]) => {
+    const li = document.createElement('li'), b = document.createElement('b');
+    if (classe) li.className = classe; // fica fora da lista para cotação
+    b.textContent = nome; li.append(b, conta); return li;
+  }));
+}
+
+// Calcula o grupo aberto com os dois blocos: mesmas paredes, equipe, reboco e perdas. Custo, sem BDI.
+function comparar(dados, precos, diaria) {
+  const chaves = [$('compA').value, $('compB').value];
+  $('escopoComp').textContent = grupos.length > 1 ? `Só o grupo ${nomeGrupo(gi)}` : 'Mesmas paredes';
+  ['cabA', 'cabB'].forEach((id, i) => {
+    const b = BLOCOS[chaves[i]];
+    $(id).textContent = (b.tipo === 'cerâmico' ? 'Cerâmico' : 'Concreto') + '\n' + medidas(b).replaceAll(' ', '');
+  });
+  const lados = chaves.map(bloco => {
+    if (!dados) return null;
+    const preco = ler({value: precoBloco[bloco]}), d = {...dados, bloco, prod: ler({value: prodBloco[bloco]})}, t = totais([d]);
+    return {...t, qtd: t.blocos[bloco], preco, prod: d.prod, custo: custos(t, d, {...precos, blocos: {[bloco]: preco}}, diaria)};
+  });
+  const valor = n => Number.isFinite(n) ? reais(n) : '–', num = (n, un) => Number.isFinite(n) ? fmt(n) + un : '–';
+  const mo = comMO();
+  const linhasComp = [
+    ['Espessura do bloco', (r, b) => fmt(b.esp * 100) + ' cm'],
+    ['Blocos', r => fmt(r.qtd) + ' un'],
+    ['Cimento', r => plural(r.sacos, 'saco')],
+    ...(lados[0]?.calKg > 0 ? [['Cal', r => plural(r.sacosCal, 'saco')]] : []),
+    ['Areia', r => fmt(r.areia) + ' m³'],
+    ['Preço do bloco', r => valor(r.preco)],
+    ...(mo ? [
+      ['Produção por pedreiro', r => num(r.prod, ' m²/dia')],
+      ['Prazo', r => Number.isFinite(r.dias) ? plural(r.dias, 'dia') : '–'],
+      ['Materiais', r => valor(r.custo.materiais)],
+      ['Mão de obra', r => valor(r.custo.mo)]] : []),
+    ['Total', r => valor(r.custo.total)],
+    ['Total por m²', r => valor(r.custo.total / r.liquida)]
+  ];
+  $('linhasComp').replaceChildren(...linhasComp.map(([nome, f]) => {
+    const tr = document.createElement('tr');
+    if (nome === 'Total') tr.className = 'forte';
+    const th = document.createElement('th'); th.scope = 'row'; th.textContent = nome; tr.append(th);
+    lados.forEach((r, i) => {
+      const td = document.createElement('td');
+      td.textContent = r ? f(r, BLOCOS[chaves[i]]) : '–'; tr.append(td);
+    });
+    return tr;
+  }));
+  const dif = dados ? Math.round((lados[1].custo.total - lados[0].custo.total) * 100) / 100 : NaN;
+  const oque = mo ? 'em materiais e mão de obra' : 'em materiais';
+  $('difTotal').textContent = !dados ? '' : chaves[0] === chaves[1] ? 'Escolha dois blocos diferentes para comparar.' : Number.isNaN(dif) ? 'Informe todos os preços e produções para comparar o total.'
+    : dif === 0 ? `Os dois custam o mesmo ${oque}.`
+    : `${nomeBloco(BLOCOS[chaves[dif > 0 ? 0 : 1]])}: sai ${reais(Math.abs(dif))} mais barato ${oque}.`;
+}
+
+// Monta a mensagem do WhatsApp e a folha que vira PDF.
+let textoLista = '';
+// Compras por fase. Arredonda o acumulado, e não cada fase: a sobra do saco aberto passa para a fase seguinte
+// e a soma das fases dá exatamente a lista completa, em quantidade e em valor.
+function comprasPorFase(t, g, chaves, preco) {
+  const cima = x => Math.ceil(x - 1e-9), arg = t.argVerga * AREIA_M3;
+  const verga = {cimento: arg / g.traco * CIMENTO_DENSIDADE, cal: arg * g.cal / g.traco * CAL_DENSIDADE, areia: arg};
+  const fases = [
+    {nome: t.contra ? 'Vergas e contravergas' : 'Vergas', usa: t.verga > 0, extras: true,
+      cimento: verga.cimento + t.concreto * CONCRETO.cimento, cal: verga.cal, areia: verga.areia + t.concreto * CONCRETO.areia},
+    {nome: 'Alvenaria', usa: t.liquida > 0, blocos: true, cimento: t.assentCimento - verga.cimento, cal: t.assentCal - verga.cal, areia: t.assentAreia - verga.areia},
+    {nome: 'Chapisco e reboco', usa: t.areaReboco > 0, cimento: t.chapisco * CHAPISCO.cimento + t.massa * MASSA.cimento, cal: t.massa * MASSA.cal,
+      areia: t.chapisco * CHAPISCO.areia + t.massa * MASSA.areia}].filter(f => f.usa);
+  const soma = {cimento: 0, cal: 0, areia: 0}, compra = {cimento: x => cima(x / SACO_KG), cal: x => cima(x / SACO_CAL_KG), areia: x => Math.round(x * 100) / 100};
+  for (const f of fases) {
+    f.itens = [];
+    const add = (nome, qtd, texto, valor) => f.itens.push({nome, qtd, texto, valor});
+    if (f.blocos) for (const k of chaves) if (t.blocos[k] > 0) add(nomeBloco(BLOCOS[k]), t.blocos[k], fmt(t.blocos[k]) + ' un', cent(t.blocos[k] * preco('Bloco_' + k)));
+    for (const [k, id, nome, un] of [['cimento', 'Cimento', 'Cimento (saco de 50 kg)', 'saco'], ['cal', 'Cal', 'Cal hidratada (saco de 20 kg)', 'saco'], ['areia', 'Areia', 'Areia média', 'm³']]) {
+      if (!(f[k] > 1e-9)) continue;
+      const antes = compra[k](soma[k]), depois = compra[k](soma[k] += f[k]), qtd = cent(depois - antes);
+      add(nome, qtd, un === 'saco' ? plural(qtd, 'saco') : `${fmt(qtd)} ${un}`, cent(cent(depois * preco(id)) - cent(antes * preco(id))));
+    }
+    if (f.extras) for (const k in t.extras) if (t.extras[k] > 0) add(ITENS_VERGA[k].nome, t.extras[k], qtdExtra(k, t.extras[k]), cent(t.extras[k] * preco(k)));
+    f.valor = cent(f.itens.reduce((s, i) => s + i.valor, 0));
+  }
+  return fases;
+}
+const NOTA_FASES = 'As quantidades de cada fase já contam com a sobra da anterior.';
+const textoFase = (f, i) => [`*Fase ${i + 1}: ${f.nome}*`, ...f.itens.filter(x => x.qtd > 0).map(x => `• ${x.nome}: ${x.texto}`)];
+function montarFases(fases, cab) {
+  const valor = n => Number.isFinite(n) ? reais(n) : '–', el = (tag, texto = '') => { const e = document.createElement(tag); e.textContent = texto; return e; };
+  $('fases').hidden = !fases.length;
+  $('listaFases').replaceChildren(...fases.map((f, i) => {
+    const d = el('div'), h = el('h3'), tab = el('table'), a = el('a', 'Enviar esta fase por WhatsApp'), corpo = el('tbody'), topo = el('thead');
+    h.append(el('span', `${i + 1}. ${f.nome}`), el('span', valor(f.valor)));
+    const linhaDe = (cels, tag) => { const r = el('tr'); cels.forEach((x, j) => { const c = el(j ? tag : 'th', x); if (tag === 'th' || !j) c.scope = tag === 'th' ? 'col' : 'row'; r.append(c); }); return r; };
+    topo.append(linhaDe(['Material', 'Quantidade', 'Valor'], 'th'));
+    corpo.append(...f.itens.map(x => linhaDe([x.nome, x.qtd > 0 ? x.texto : 'usa a sobra', x.qtd > 0 ? valor(x.valor) : ''], 'td')));
+    tab.append(topo, corpo);
+    a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('aria-label', `Enviar a fase ${i + 1}, ${f.nome}, por WhatsApp`);
+    a.href = 'https://wa.me/?text=' + encodeURIComponent(['*Lista para cotação*', ...cab, '', ...textoFase(f, i), '', 'Por favor, informe o preço de cada item e o frete.'].join('\n'));
+    d.append(h, tab, a); return d;
+  }));
+}
+function montarLista(t, c, ds, diaria, chaves) {
+  const modo = $('lista').value, porFase = modo === 'fases', cotar = modo === 'cotar' || porFase, cliente = modo === 'cliente', g = ds[0];
+  const pronta = t && (cotar || !Number.isNaN(c.preco));
+  $('pdf').disabled = $('copiar').disabled = !pronta;
+  $('folha').replaceChildren();
+  const fases = t ? comprasPorFase(t, g, chaves, id => ler($('p' + id))) : [];
+  montarFases(fases, $('obraNome').value.trim() ? ['Obra: ' + $('obraNome').value.trim()] : []);
+  if (!pronta) { $('zap').removeAttribute('href'); return; }
+  const mo = !cotar && comMO();
+  const cab = [['Obra', $('obraNome')], ['Cliente', $('obraCliente')]].filter(([, e]) => e.value.trim()).map(([n, e]) => `${n}: ${e.value.trim()}`);
+  const el = (tag, conteudo, pai) => {
+    const e = document.createElement(tag); e.textContent = conteudo; pai.append(e); return e;
+  };
+  const f = $('folha');
+  const folha = (titulo, tabela, nota) => {
+    el('h1', titulo, f);
+    cab.forEach(x => el('p', x, f));
+    el('p', 'Data: ' + new Date().toLocaleDateString('pt-BR'), f);
+    const tab = el('table', '', f);
+    tabela.forEach((cels, i) => { const tr = el('tr', '', tab); cels.forEach(x => el(i ? 'td' : 'th', x, tr)); });
+    el('p', nota, f);
+  };
+  const enviar = linhasTexto => {
+    textoLista = linhasTexto.join('\n');
+    $('zap').href = 'https://wa.me/?text=' + encodeURIComponent(textoLista);
+  };
+
+  if (cliente) { // sem custos, BDI, equipe nem conta
+    const servicos = servicosDaObra(t, ds), nota = oQueInclui(t);
+    const preco = reais(c.preco);
+    folha('Orçamento de alvenaria', [['Serviço', 'Quantidade'], ...servicos, ['Preço total', preco]], nota);
+    return enviar(['*Orçamento de alvenaria*', ...cab, '', ...servicos.map(s => `• ${s[0]}: ${s[1]}`), '', `*Preço total: ${preco}*`, '', nota]);
+  }
+
+  if (porFase) {
+    const pedido = 'Por favor, informe o preço de cada item e o frete.';
+    el('h1', 'Lista de compras por fase', f);
+    [...cab, 'Data: ' + new Date().toLocaleDateString('pt-BR')].forEach(x => el('p', x, f));
+    fases.forEach((x, i) => {
+      el('h2', `Fase ${i + 1}: ${x.nome}`, f);
+      const tab = el('table', '', f);
+      [['Material', 'Quantidade', 'Preço unitário', 'Valor'], ...x.itens.filter(y => y.qtd > 0).map(y => [y.nome, y.texto, 'R$ __________', 'R$ __________'])]
+        .forEach((cels, j) => { const tr = el('tr', '', tab); cels.forEach(y => el(j ? 'td' : 'th', y, tr)); });
+    });
+    el('p', NOTA_FASES + ' ' + pedido, f);
+    return enviar(['*Lista de compras por fase*', ...cab, ...fases.flatMap((x, i) => ['', ...textoFase(x, i)]), '', NOTA_FASES + ' ' + pedido]);
+  }
+
+  const itens = [
+    ...chaves.map(k => [nomeBloco(BLOCOS[k]), 'Bloco_' + k, 'un']),
+    ['Cimento (saco de 50 kg)', 'Cimento', 'saco'],
+    ...(t.calKg > 0 ? [['Cal hidratada (saco de 20 kg)', 'Cal', 'saco']] : []),
+    ['Areia média', 'Areia', 'm³'],
+    ...Object.keys(ITENS_VERGA).filter(k => t.extras[k] > 0).map(k => [ITENS_VERGA[k].nome, k, ITENS_VERGA[k].un])
+  ].map(([nome, id, un]) => ({nome, un, qtd: $('q' + id).textContent.replace(/ de \d+ (kg|m)$/, ''),
+    preco: reais(ler($('p' + id))), custo: $('c' + id).textContent}));
+  if (mo) itens.push({nome: `Mão de obra (${plural(g.pedreiros, 'pedreiro')}, ${plural(g.serventes, 'servente')})`, un: 'dia', qtd: plural(t.dias, 'dia'), preco: reais(c.porDia), custo: reais(c.mo)});
+  const titulo = mo ? 'Custos da alvenaria' : cotar ? 'Lista para cotação' : 'Lista de materiais';
+  cab.push('Alvenaria: ' + fmt(t.liquida) + ' m²' + (t.areaReboco ? `. Chapisco e reboco: ${fmt(t.areaReboco)} m²` : '') + (t.verga ? `. Vergas: ${fmt(t.verga + t.contra)} m` : ''));
+  const nota = mo ? 'Uso interno. Valores de referência, sem frete.' : cotar ? 'Por favor, informe o preço de cada item e o frete.' : 'Preços de referência, sem frete nem mão de obra.';
+  const fim = cotar ? [['Total', 'R$ __________']] : g.bdi ? [['Custo total', reais(c.total)], [`BDI (${fmt(g.bdi)}%)`, reais(c.bdi)], ['Preço ao cliente', reais(c.preco)]] : [['Total', reais(c.total)]];
+  enviar(['*' + titulo + '*', ...cab, '',
+    ...itens.map(i => `• ${i.nome}: ${i.qtd}` + (cotar ? '' : ` × ${i.preco} = ${i.custo}`)),
+    ...(cotar ? [] : ['', ...fim.map(([n, v]) => `*${n}: ${v}*`)]), '', nota]);
+  folha(titulo, [[mo ? 'Item' : 'Material', 'Quantidade', 'Preço unitário', 'Valor'],
+    ...itens.map(i => [i.nome, i.qtd, cotar ? 'R$ __________' : i.preco + '/' + i.un, cotar ? 'R$ __________' : i.custo]),
+    ...fim.map(([n, v]) => [n, '', '', v])], nota);
+  el('h2', 'Conta passo a passo', f);
+  el('p', 'Os números aparecem arredondados, mas o cálculo usa todas as casas.', f);
+  el('ol', '', f).append(...[...$('passos').children].filter(li => !cotar || li.className !== 'custo').map(li => li.cloneNode(true)));
+}
+
+// ---- Proposta para o cliente ----
+const PROPOSTA = ['propEmpresa', 'propDoc', 'propContato', 'propLocal', 'propPrazo', 'propValidade', 'propPagamento', 'propObs'];
+function servicosDaObra(t, ds) {
+  const s = ds.map((d, i) => [`Alvenaria${ds.length > 1 ? ', ' + nomeGrupo(i) : ''}: ${nomeBloco(BLOCOS[d.bloco]).toLowerCase()}`, fmt(t.rs[i].liquida) + ' m²']);
+  if (t.areaReboco) s.push(['Chapisco e reboco', fmt(t.areaReboco) + ' m²']);
+  if (t.verga) s.push([t.contra ? 'Vergas e contravergas' : 'Vergas', fmt(t.verga + t.contra) + ' m']);
+  return s;
+}
+const oQueInclui = t => (comMO() ? 'Inclui materiais e mão de obra. ' : 'Inclui só os materiais. ') + foraDaConta(t.verga > 0);
+function normalizarProposta(p) { // null se não há nada preenchido
+  const n = Object.fromEntries(PROPOSTA.filter(k => typeof p?.[k] === 'string' && p[k].trim()).map(k => [k, p[k]]));
+  return Object.keys(n).length ? n : null;
+}
+const lerProposta = () => normalizarProposta(Object.fromEntries(PROPOSTA.map(k => [k, $(k).value])));
+let daProposta = null; // última conta válida: {t, ds, c}
+const prazoPrevisto = t => { const n = Math.ceil(t.dias); return `${n} ${n > 1 ? 'dias' : 'dia'} de trabalho`; };
+const validade = () => { const e = $('propValidade'); return e.value.trim() ? /^[1-9]\d*$/.test(e.value.trim()) ? Number(e.value) : NaN : 15; };
+function conferirProposta(t, ds, c) {
+  const pronta = t && t.liquida > 0 && Number.isFinite(c.preco), dias = validade(), avisos = [];
+  daProposta = pronta ? {t, ds, c} : null;
+  $('propPreco').textContent = pronta ? reais(c.preco) : '–';
+  $('propPrazo').placeholder = pronta && comMO() ? prazoPrevisto(t) : 'A combinar';
+  $('propValidade').setAttribute('aria-invalid', String(Number.isNaN(dias)));
+  if (!pronta) avisos.push('Complete as medidas e os preços na aba Orçamento.');
+  else {
+    if (Number.isNaN(dias)) avisos.push('Escreva a validade em dias, só com números.');
+    if (!(numero($('bdi').value) > 0)) avisos.push('O BDI está em 0%: o preço da proposta é igual ao seu custo, sem lucro nem impostos.');
+    if (!comMO()) avisos.push('A mão de obra não está incluída no preço.');
+    if (!$('propEmpresa').value.trim()) avisos.push('Falta o nome da sua empresa ou o seu.');
+    if (!$('obraCliente').value.trim()) avisos.push('Falta o nome do cliente, no começo da página.');
+  }
+  $('propAviso').textContent = avisos.join(' ');
+  $('propPdf').disabled = !pronta || Number.isNaN(dias);
+}
+function montarProposta({t, ds, c}) {
+  const f = $('folha'), v = id => $(id).value.trim(), hoje = new Date(), fim = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + validade());
+  const el = (tag, texto, pai = f) => { const e = document.createElement(tag); e.textContent = texto; pai.append(e); return e; };
+  const dado = (nome, texto) => { if (texto) el('p', nome + texto).className = 'texto'; };
+  f.replaceChildren();
+  el('h1', 'Proposta de serviços de alvenaria');
+  dado('', v('propEmpresa')); dado('', v('propDoc')); dado('', v('propContato'));
+  el('h2', 'Cliente e obra');
+  dado('Cliente: ', v('obraCliente') || '______________________________'); dado('Obra: ', v('obraNome')); dado('Endereço: ', v('propLocal'));
+  dado('Data: ', hoje.toLocaleDateString('pt-BR'));
+  el('h2', 'Serviços');
+  const tab = el('table', '');
+  [['Serviço', 'Quantidade'], ...servicosDaObra(t, ds)].forEach((cels, i) => { const tr = el('tr', '', tab); cels.forEach(x => el(i ? 'td' : 'th', x, tr)); });
+  el('p', oQueInclui(t));
+  el('h2', 'Preço total: ' + reais(c.preco));
+  dado('Prazo: ', v('propPrazo') || (comMO() ? prazoPrevisto(t) + ', a contar do início do serviço' : 'a combinar'));
+  dado('Pagamento: ', v('propPagamento') || 'a combinar');
+  dado('Validade desta proposta: ', fim.toLocaleDateString('pt-BR'));
+  if (v('propObs')) { el('h2', 'Observações'); dado('', v('propObs')); }
+  el('h2', 'Aceite');
+  el('p', 'De acordo com os serviços, o preço e as condições desta proposta.');
+  el('p', 'Local e data: ________________________________________');
+  const a = el('div', ''); a.className = 'assinaturas';
+  el('span', v('propEmpresa') || 'Responsável pelo serviço', a); el('span', v('obraCliente') || 'Cliente', a);
+}
+function emitir(montar, sufixo) { // usa a folha de impressão por um instante e devolve a lista
+  montar();
+  addEventListener('afterprint', atualizar, {once: true});
+  if (salvarPdf(sufixo)) { removeEventListener('afterprint', atualizar); atualizar(); }
+}
+$('propPdf').onclick = () => { if (daProposta) emitir(() => montarProposta(daProposta), '-proposta'); };
+
+// ---- Medição por etapa: quanto já foi executado e quanto pagar à equipe ----
+// precos e exec guardam o que foi digitado (exec é o acumulado desde o começo); fechadas guarda cada medição com a
+// quantidade, o preço e o valor daquele dia, que não mudam mais se o orçamento mudar.
+let medicao = {precos: {}, exec: {}, fechadas: []};
+const cent = n => Math.round((n + Number.EPSILON) * 100) / 100;
+function normalizarMedicao(m) { // null se não há nada anotado
+  if (!m || typeof m !== 'object') return null;
+  const textos = o => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(([, v]) => ['string', 'number'].includes(typeof v) && String(v).trim()).map(([k, v]) => [k, String(v)]));
+  const n = {precos: textos(m.precos), exec: textos(m.exec), fechadas: (Array.isArray(m.fechadas) ? m.fechadas : []).filter(x => Array.isArray(x?.itens))
+    .map(x => ({data: String(x.data ?? ''), itens: x.itens.filter(i => i && [i.qtd, i.preco, i.valor].every(Number.isFinite)).map(i => ({k: String(i.k), nome: String(i.nome ?? ''), un: String(i.un ?? ''), qtd: i.qtd, preco: i.preco, valor: i.valor}))}))};
+  const pagos = (Array.isArray(m.pagos) ? m.pagos : []).filter(x => x && Number.isFinite(x.valor) && x.valor > 0)
+    .map(x => ({tipo: x.tipo === 'vale' ? 'vale' : 'pag', data: String(x.data ?? ''), valor: x.valor, obs: String(x.obs ?? ''), ...(x.quem && {quem: String(x.quem)})}));
+  if (pagos.length) n.pagos = pagos; // ausente quando vazio, para a marca de medições antigas não mudar
+  return Object.keys(n.precos).length || Object.keys(n.exec).length || n.fechadas.length || n.pagos ? n : null;
+}
+const somaValor = itens => cent(itens.reduce((s, i) => s + i.valor, 0));
+const dataBR = d => /^\d{4}-\d\d-\d\d$/.test(d) ? d.split('-').reverse().join('/') : '';
+function etapasDaObra(t, ds, mo) {
+  const e = new Map(), varios = Object.keys(t.blocos).length > 1;
+  const add = (k, nome, un, qtd, dias) => { const x = e.get(k) || {k, nome, un, qtd: 0, dias: 0}; x.qtd += qtd; x.dias += dias; e.set(k, x); };
+  ds.forEach((d, i) => add('alv_' + d.bloco, 'Alvenaria' + (varios ? `, ${BLOCOS[d.bloco].tipo} ${medidas(BLOCOS[d.bloco]).replaceAll(' ', '')}` : ''), 'm²', t.rs[i].liquida, t.rs[i].diasParede));
+  add('verga', t.contra ? 'Vergas e contravergas' : 'Vergas', 'm', t.verga + t.contra, t.diasVerga);
+  ds.forEach((d, i) => {
+    const lado = t.rs[i].bruta - t.rs[i].desconto, f = FACES[d.reboco];
+    add('rebInt', 'Chapisco e reboco interno', 'm²', lado * f.int, lado * f.int / d.prodInt / d.pedreiros);
+    add('rebExt', 'Chapisco e reboco externo', 'm²', lado * f.ext, lado * f.ext / d.prodExt / d.pedreiros);
+  });
+  const lista = [...e.values()].map(x => ({...x, qtd: cent(x.qtd)})).filter(x => x.qtd > 0), dias = lista.reduce((s, x) => s + x.dias, 0);
+  for (const x of lista) x.sugerido = cent(mo * x.dias / dias / x.qtd);
+  return lista;
+}
+// Junta o previsto, o que já foi medido e o que está digitado. Etapa medida que saiu do orçamento continua na lista.
+function contaMedicao(t, ds, mo) {
+  const lista = etapasDaObra(t, ds, mo);
+  for (const i of medicao.fechadas.flatMap(x => x.itens)) {
+    let x = lista.find(y => y.k === i.k);
+    if (!x) lista.push(x = {k: i.k, nome: i.nome, un: i.un, qtd: 0, sugerido: i.preco, fora: true});
+    x.antes = cent((x.antes || 0) + i.qtd);
+  }
+  for (const x of lista) {
+    const p = medicao.precos[x.k], q = medicao.exec[x.k];
+    x.antes ||= 0;
+    x.preco = p?.trim() ? numero(p) : x.sugerido;
+    x.exec = q?.trim() ? numero(q) : x.antes;
+    x.agora = cent(x.exec - x.antes);
+    x.menor = x.agora < 0;
+    x.valor = x.agora > 0 ? cent(x.agora * x.preco) : 0;
+    x.falta = cent(Math.max(0, x.qtd - x.exec) * x.preco);
+  }
+  return lista;
+}
+let etapasNaTela = [];
+function montarMedicao(t, ds, c) {
+  const lista = etapasNaTela = t ? contaMedicao(t, ds, c.mo) : [], onde = $('medEtapas');
+  const chaves = lista.map(x => x.k + x.nome).join();
+  if (onde.dataset.chaves !== chaves) { // recria só quando mudam as etapas, para não perder o foco
+    onde.dataset.chaves = chaves;
+    onde.replaceChildren(...lista.map(x => {
+      const el = (tag, id, texto = '') => { const e = document.createElement(tag); if (id) e.id = id + x.k; e.textContent = texto; return e; };
+      const campoDe = (id, rotulo, onde) => {
+        const d = el('div'), l = el('label', '', rotulo), i = el('input', id);
+        l.htmlFor = i.id; i.inputMode = 'decimal'; i.value = medicao[onde][x.k] ?? ''; i.setAttribute('aria-label', `${x.nome}: ${rotulo}`);
+        i.addEventListener('input', () => medicao[onde][x.k] = i.value); d.append(l, i); return d;
+      };
+      const linha = el('div'), nome = el('div', '', x.nome), saida = el('output', 'medv_');
+      linha.className = 'etapa'; nome.append(el('small', 'medq_'));
+      saida.append(el('span'), el('b'));
+      linha.append(nome, campoDe('med_', `Pronto até hoje (${x.un})`, 'exec'), campoDe('medp_', `Preço por ${x.un} (R$)`, 'precos'), saida); return linha;
+    }));
+  }
+  const dinheiro = n => Number.isFinite(n) ? reais(n) : '–', avisos = [];
+  for (const x of lista) {
+    $('medq_' + x.k).textContent = (x.fora ? 'Saiu do orçamento' : `Previsto: ${fmt(x.qtd)} ${x.un}`) + (x.antes ? `. Já medido: ${fmt(x.antes)} ${x.un}` : '') + (x.qtd && x.exec > 0 ? `. Pronto: ${fmt(x.exec / x.qtd * 100, 0)}%` : '');
+    const q = $('med_' + x.k), p = $('medp_' + x.k);
+    q.placeholder = fmt(x.antes); p.placeholder = Number.isFinite(x.sugerido) ? x.sugerido.toFixed(2).replace('.', ',') : '';
+    q.setAttribute('aria-invalid', String(Number.isNaN(x.exec) || x.menor)); p.setAttribute('aria-invalid', String(Number.isNaN(x.preco)));
+    const [conta, valor] = $('medv_' + x.k).children;
+    conta.textContent = x.agora > 0 && Number.isFinite(x.preco) ? `${fmt(x.agora)} ${x.un} × ${reais(x.preco)}` : 'Nada a medir';
+    valor.textContent = x.agora > 0 ? dinheiro(x.valor) : '';
+    if (x.menor) avisos.push(`${x.nome}: o pronto até hoje não pode ser menor que os ${fmt(x.antes)} ${x.un} já medidos. Para corrigir, exclua a última medição.`);
+    else if (x.exec > x.qtd && x.agora > 0) avisos.push(`${x.nome}: passou do previsto em ${fmt(x.exec - x.qtd)} ${x.un}. Confira antes de pagar.`);
+  }
+  const ruim = lista.some(x => x.menor || Number.isNaN(x.exec) || Number.isNaN(x.preco)), antes = somaValor(medicao.fechadas.flatMap(x => x.itens));
+  if (!t) avisos.push('Corrija os dados da obra, na aba Orçamento, para medir.');
+  else if (ruim && !avisos.length) avisos.push('Preencha os campos marcados com um número válido.');
+  $('medAviso').textContent = avisos.join(' ');
+  const agora = !t || ruim ? NaN : somaValor(lista), falta = !t || ruim ? NaN : cent(lista.reduce((s, x) => s + x.falta, 0));
+  $('medAntes').textContent = reais(antes); $('medAgora').textContent = dinheiro(agora);
+  $('medFalta').textContent = dinheiro(falta); $('medTotal').textContent = dinheiro(cent(antes + agora + falta));
+  $('medFechar').disabled = !t || ruim || !lista.some(x => x.agora > 0);
+  $('medDesfazer').hidden = $('medHistorico').hidden = !medicao.fechadas.length;
+  const conta = montarPagamentos(agora);
+  $('medLinhas').replaceChildren(...medicao.fechadas.map((m, i) => {
+    const tr = document.createElement('tr'), cel = (tag, x) => { const e = document.createElement(tag); e.append(x); tr.append(e); return e; };
+    const th = cel('th', `${i + 1}ª${dataBR(m.data) ? ', ' + dataBR(m.data) : ''}`), s = document.createElement('small'), falta = conta.falta[i];
+    th.scope = 'row'; s.textContent = falta === 0 ? 'Paga' : falta < somaValor(m.itens) ? `Faltam ${reais(falta)}` : 'A pagar'; th.append(s);
+    cel('td', reais(somaValor(m.itens)));
+    const a = document.createElement('a'); a.textContent = 'WhatsApp'; a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('aria-label', `Enviar a ${i + 1}ª medição por WhatsApp`);
+    a.href = 'https://wa.me/?text=' + encodeURIComponent(textoMedicao(i)); cel('td', a); return tr;
+  }).reverse());
+}
+// Tudo o que a equipe recebeu abate as medições na ordem em que foram fechadas.
+function contaPagamentos() {
+  const pagos = medicao.pagos || [], medido = somaValor(medicao.fechadas.flatMap(x => x.itens));
+  const vales = somaValor(pagos.filter(x => x.tipo === 'vale')), pagamentos = somaValor(pagos.filter(x => x.tipo !== 'vale'));
+  let resta = cent(vales + pagamentos);
+  const falta = medicao.fechadas.map(m => { const v = somaValor(m.itens), usa = Math.min(v, resta); resta = cent(resta - usa); return cent(v - usa); });
+  return {medido, vales, pagamentos, recebido: cent(vales + pagamentos), saldo: cent(medido - vales - pagamentos), falta};
+}
+const hojeISO = () => { const h = new Date(), dois = n => String(n).padStart(2, '0'); return `${h.getFullYear()}-${dois(h.getMonth() + 1)}-${dois(h.getDate())}`; };
+function montarPagamentos(agora) {
+  const c = contaPagamentos(), pagos = medicao.pagos || [];
+  $('pagMedido').textContent = reais(c.medido); $('pagVales').textContent = reais(c.vales); $('pagPagos').textContent = reais(c.pagamentos);
+  $('pagRotulo').textContent = c.saldo < 0 ? 'Adiantado, a descontar' : 'Saldo a pagar'; $('pagSaldo').textContent = reais(Math.abs(c.saldo));
+  const depois = agora > 0 ? cent(c.saldo + agora) : NaN;
+  $('pagPrevia').textContent = Number.isFinite(depois) ? 'Ao fechar esta medição, ' + (depois < 0 ? `ainda sobram ${reais(-depois)} de adiantamento a descontar.` : `o saldo a pagar passa a ${reais(depois)}.`) : '';
+  $('pagTudo').hidden = !(c.saldo > 0);
+  $('pagLista').hidden = !pagos.length;
+  $('pagLinhas').replaceChildren(...pagos.map((x, i) => [x, i]).sort(([a, i], [b, j]) => b.data.localeCompare(a.data) || j - i).map(([x, i]) => {
+    const tr = document.createElement('tr'), th = document.createElement('th'), s = document.createElement('small'), v = document.createElement('td'), e = document.createElement('td'), b = document.createElement('button');
+    const tipo = x.tipo === 'vale' ? 'Adiantamento' : 'Pagamento';
+    th.scope = 'row'; th.textContent = dataBR(x.data) || 'Sem data'; s.textContent = tipo + (x.quem ? ' a ' + x.quem : '') + (x.obs ? ': ' + x.obs : ''); th.append(s); v.textContent = reais(x.valor);
+    b.type = 'button'; b.textContent = '×'; b.setAttribute('aria-label', `Excluir ${tipo.toLowerCase()} de ${reais(x.valor)}`);
+    b.onclick = () => {
+      if (b.textContent === '×') { b.textContent = 'Excluir?'; b.className = 'confirma'; return; }
+      medicao.pagos.splice(i, 1); mudou(); $('pagMsg').textContent = `${tipo} de ${reais(x.valor)} excluído.`;
+    };
+    b.onblur = () => { b.textContent = '×'; b.className = ''; };
+    const rec = document.createElement('button'), g = document.createElement('div');
+    rec.type = 'button'; rec.className = 'recibo'; rec.textContent = 'Recibo'; rec.hidden = $('propPdf').hidden; rec.setAttribute('aria-label', `Recibo em PDF: ${tipo.toLowerCase()} de ${reais(x.valor)}`);
+    rec.onclick = () => emitir(() => montarRecibo(x), '-recibo' + (x.data ? '-' + x.data : ''));
+    g.className = 'botoes'; g.append(rec, b); e.append(g); tr.append(th, v, e); return tr;
+  }));
+  return c;
+}
+function limparPagamento() { $('pagValor').value = $('pagObs').value = $('pagQuem').value = $('pagMsg').textContent = ''; $('pagTipo').value = 'vale'; $('pagData').value = hojeISO(); $('pagValor').removeAttribute('aria-invalid'); $('pagData').removeAttribute('aria-invalid'); }
+$('pagTudo').onclick = () => { $('pagTipo').value = 'pag'; $('pagValor').value = contaPagamentos().saldo.toFixed(2).replace('.', ','); $('pagValor').focus(); };
+$('pagRegistrar').onclick = () => {
+  const valor = cent(ler($('pagValor'))), data = $('pagData').value, bomValor = valor > 0, boaData = !!dataBR(data);
+  $('pagValor').setAttribute('aria-invalid', String(!bomValor)); $('pagData').setAttribute('aria-invalid', String(!boaData));
+  if (!bomValor || !boaData) { $('pagMsg').textContent = !bomValor ? 'Escreva um valor maior que zero.' : 'Escolha a data.'; return; }
+  const tipo = $('pagTipo').value;
+  (medicao.pagos ||= []).push({tipo, data, valor, obs: $('pagObs').value.trim(), ...($('pagQuem').value.trim() && {quem: $('pagQuem').value.trim()})});
+  limparPagamento(); mudou();
+  $('pagMsg').textContent = `${tipo === 'vale' ? 'Adiantamento' : 'Pagamento'} de ${reais(valor)} registrado.`;
+};
+function porExtenso(valor) { // até 999 milhões
+  const u = ['', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez', 'onze', 'doze', 'treze', 'quatorze', 'quinze', 'dezesseis', 'dezessete', 'dezoito', 'dezenove'];
+  const d = ['', '', 'vinte', 'trinta', 'quarenta', 'cinquenta', 'sessenta', 'setenta', 'oitenta', 'noventa'], c = ['', 'cento', 'duzentos', 'trezentos', 'quatrocentos', 'quinhentos', 'seiscentos', 'setecentos', 'oitocentos', 'novecentos'];
+  const ate999 = n => n === 100 ? 'cem' : [c[Math.floor(n / 100)], ...(n % 100 < 20 ? [u[n % 100]] : [d[Math.floor(n % 100 / 10)], u[n % 10]])].filter(Boolean).join(' e ');
+  const total = Math.round(valor * 100), r = Math.floor(total / 100), cent = total % 100;
+  if (r >= 1e9) return '';
+  const mi = Math.floor(r / 1e6), mil = Math.floor(r / 1000) % 1000, resto = r % 1000, partes = [];
+  if (mi) partes.push(ate999(mi) + (mi > 1 ? ' milhões' : ' milhão'));
+  if (mil) partes.push(mil === 1 ? 'mil' : ate999(mil) + ' mil');
+  if (resto) partes.push(ate999(resto));
+  const ultimo = resto || mil, liga = ultimo < 100 || ultimo % 100 === 0; // mil e cem, mil e vinte; mas mil duzentos e trinta
+  const inteiro = partes.length > 1 && liga ? partes.slice(0, -1).join(' ') + ' e ' + partes.at(-1) : partes.join(' ');
+  return [r ? inteiro + (mi && !mil && !resto ? ' de' : '') + (r > 1 ? ' reais' : ' real') : '', cent ? ate999(cent) + (cent > 1 ? ' centavos' : ' centavo') : ''].filter(Boolean).join(' e ');
+}
+function montarRecibo(x) {
+  const f = $('folha'), vale = x.tipo === 'vale', obra = $('obraNome').value.trim(), extenso = porExtenso(x.valor), linha = '______________________________';
+  const el = (tag, texto, pai = f) => { const e = document.createElement(tag); e.textContent = texto; pai.append(e); return e; };
+  f.replaceChildren();
+  el('h1', vale ? 'Recibo de adiantamento' : 'Recibo de pagamento');
+  el('h2', 'Valor: ' + reais(x.valor));
+  el('p', `Recebi de ${$('propEmpresa').value.trim() || linha} o valor de ${reais(x.valor)}${extenso ? ` (${extenso})` : ''}, como ${vale ? 'adiantamento' : 'pagamento'} de mão de obra de alvenaria${obra ? `, na obra ${obra}` : ''}.`);
+  if (vale) el('p', 'Este valor será descontado das medições do serviço.');
+  if (x.obs) el('p', 'Referência: ' + x.obs);
+  el('p', 'Data do ' + (vale ? 'adiantamento' : 'pagamento') + ': ' + (dataBR(x.data) || '____/____/______'));
+  el('h2', 'Quem recebeu');
+  el('p', 'Nome: ' + (x.quem || linha)); el('p', 'CPF: ' + linha); el('p', 'Local e data: ' + linha);
+  const a = el('div', ''); a.className = 'assinaturas'; el('span', x.quem || 'Assinatura de quem recebeu', a);
+}
+function textoMedicao(n) {
+  const m = medicao.fechadas[n], obra = $('obraNome').value.trim(), ate = somaValor(medicao.fechadas.slice(0, n + 1).flatMap(x => x.itens));
+  const c = contaPagamentos(), ultima = n === medicao.fechadas.length - 1; // o saldo de hoje só faz sentido na última
+  const saldo = !ultima || !c.recebido ? [] : [...(c.vales ? [`Adiantamentos: ${reais(c.vales)}`] : []), ...(c.pagamentos ? [`Pagamentos: ${reais(c.pagamentos)}`] : []),
+    c.saldo < 0 ? `*Adiantado, a descontar: ${reais(-c.saldo)}*` : `*Saldo a pagar: ${reais(c.saldo)}*`];
+  return [`*${n + 1}ª medição${obra ? ' – ' + obra : ''}*`, ...(dataBR(m.data) ? ['Data: ' + dataBR(m.data)] : []), '',
+    ...m.itens.map(i => `• ${i.nome}: ${fmt(i.qtd)} ${i.un} × ${reais(i.preco)} = ${reais(i.valor)}`), '',
+    `*Valor da medição: ${reais(somaValor(m.itens))}*`, `Total medido até aqui: ${reais(ate)}`, ...saldo].join('\n');
+}
+$('medFechar').onclick = () => {
+  const itens = etapasNaTela.filter(x => x.agora > 0);
+  if (!itens.length || $('medFechar').disabled) return;
+  for (const x of etapasNaTela) if (!x.fora) medicao.precos[x.k] = x.preco.toFixed(2).replace('.', ',');
+  medicao.fechadas.push({data: hojeISO(),
+    itens: itens.map(x => ({k: x.k, nome: x.nome, un: x.un, qtd: x.agora, preco: x.preco, valor: x.valor}))});
+  $('medEtapas').dataset.chaves = ''; mudou();
+  $('medMsg').textContent = `${medicao.fechadas.length}ª medição fechada: ${reais(somaValor(medicao.fechadas.at(-1).itens))}.`;
+};
+$('medDesfazer').onclick = () => { // o digitado fica, então a medição volta para "a pagar agora"
+  if ($('medDesfazer').textContent === 'Excluir a última') { $('medDesfazer').textContent = 'Confirmar?'; return; }
+  medicao.fechadas.pop(); $('medDesfazer').textContent = 'Excluir a última'; mudou();
+  $('medMsg').textContent = 'Medição excluída. Corrija as quantidades e feche de novo. Os pagamentos registrados continuam.';
+};
+$('medDesfazer').onblur = () => $('medDesfazer').textContent = 'Excluir a última';
+
+// ---- Real × previsto: o que a obra gastou de verdade e os índices da equipe ----
+const REAL = ['realDias', 'realDiasReb', 'realCimento', 'realAreia'];
+let realBlocos = {};
+const numero = (x, min = 0) => { const n = ler({value: String(x ?? '')}); return n >= min ? n : NaN; };
+const positivo = x => { const n = numero(x); return n > 0 ? n : 0; }; // vazio ou inválido: não anotado
+const comReal = d => !!d?.real && [...REAL.map(k => d.real[k]), ...Object.values(d.real.blocos || {})].some(x => positivo(x));
+
+// Mesmos dados que a tela usa, tirados de uma obra salva. Null se algo não estiver preenchido.
+function dadosDaObra(d) {
+  const c = {...camposIniciais, ...d.campos}, p = {...precosIniciais, ...d.precos};
+  const geral = {verga: c.verga, prodInt: numero(p.prodInt, .1), prodExt: numero(p.prodExt, .1), traco: numero(c.traco, 1), pedreiros: numero(c.pedreiros, 1)};
+  for (const k of ['cal', 'junta', 'perda', 'perdaArg', 'espInt', 'espExt', 'serventes', 'transpasse']) geral[k] = numero(c[k]);
+  const ds = d.grupos.map(g => ({...geral, bloco: g.bloco, reboco: g.reboco, prod: numero(p['prod_' + g.bloco], .1),
+    ...Object.fromEntries(Object.entries(g.listas).map(([id, ls]) => [id, ls.map(l => l.map((x, i) => i < 3 ? numero(x) : x))]))}));
+  return ds.some(x => Object.values(x).flat(2).some(Number.isNaN)) ? null : ds;
+}
+// Cada índice guarda numerador e denominador, para a média entre obras pesar pelo tamanho delas.
+function indicesDaObra(obra) {
+  const d = normalizar(obra), ds = d && comReal(d) && dadosDaObra(d);
+  if (!ds) return null;
+  const t = totais(ds), g = ds[0], real = d.real, x = {prod: {}, alertas: []};
+  if (!(t.liquida > 0) || t.rs.some(r => r.liquida < 0)) return null;
+  const dias = positivo(real.realDias), diasReb = positivo(real.realDiasReb), sacos = positivo(real.realCimento);
+  const coerente = f => f >= .2 && f <= 5;
+  if (dias) {
+    const f = t.diasParede / (dias - t.diasVerga); // com blocos diferentes na obra, o mesmo ritmo relativo vale para todos
+    if (coerente(f)) ds.forEach((y, i) => {
+      const a = x.prod[y.bloco] ||= {area: 0, diasPed: 0};
+      a.area += t.rs[i].liquida; a.diasPed += t.rs[i].liquida / (y.prod * f);
+    });
+    else x.alertas.push('Os dias de alvenaria estão muito longe do previsto.');
+  }
+  if (diasReb && t.diasReboco > 0) {
+    const f = t.diasReboco / diasReb;
+    if (coerente(f)) for (const [lado, campoProd] of [['int', 'prodInt'], ['ext', 'prodExt']]) {
+      const area = ds.reduce((s, y, i) => s + (t.rs[i].bruta - t.rs[i].desconto) * FACES[y.reboco][lado], 0);
+      if (area > 0) x[campoProd] = {area, diasPed: area / (g[campoProd] * f)};
+    } else x.alertas.push('Os dias de reboco estão muito longe do previsto.');
+  }
+  const blocos = {usado: 0, liquido: 0};
+  for (const k in t.exato) {
+    const usado = positivo(real.blocos?.[k]);
+    if (usado) { blocos.usado += usado; blocos.liquido += t.exato[k] / (1 + g.perda / 100); }
+  }
+  if (blocos.liquido > 0) {
+    const perda = blocos.usado / blocos.liquido - 1;
+    if (perda >= -.05 && perda <= .4) x.perda = blocos;
+    else x.alertas.push(perda < 0 ? 'Foram usados menos blocos do que cabem na parede.' : 'A perda de blocos passou de 40%.');
+  }
+  if (sacos && t.cimentoKg / SACO_KG < 10) x.poucoCimento = true; // um saco arredondado já viraria uma perda falsa de 10% ou mais
+  else if (sacos) { // tira o cimento das vergas, que não leva perda extra
+    const vergas = t.concreto * CONCRETO.cimento + t.argVerga * AREIA_M3 / g.traco * CIMENTO_DENSIDADE;
+    const cim = {usado: sacos * SACO_KG - vergas, liquido: (t.cimentoKg - vergas) / (1 + g.perdaArg / 100)}, perda = cim.usado / cim.liquido - 1;
+    if (perda >= -.15 && perda <= 1) x.perdaArg = cim;
+    else x.alertas.push(perda < 0 ? 'O cimento usado ficou bem abaixo do previsto. O traço foi o mesmo?' : 'O cimento usado passou do dobro do previsto.');
+  }
+  return x;
+}
+function indicesDaEquipe(obras) {
+  const e = {n: 0, prod: {}}, junta = (a, b) => { const s = a || {}; for (const k in b) s[k] = (s[k] || 0) + b[k]; return s; };
+  for (const d of obras) {
+    const x = indicesDaObra(d);
+    if (!x || !(Object.keys(x.prod).length || x.prodInt || x.prodExt || x.perda || x.perdaArg)) continue;
+    e.n++;
+    for (const k in x.prod) e.prod[k] = junta(e.prod[k], x.prod[k]);
+    for (const k of ['prodInt', 'prodExt', 'perda', 'perdaArg']) if (x[k]) e[k] = junta(e[k], x[k]);
+  }
+  return e;
+}
+const prodDe = a => (a.area / a.diasPed).toFixed(2).replace('.', ',');
+const perdaDe = a => String(Math.round(Math.max(0, a.usado / a.liquido - 1) * 1000) / 10).replace('.', ',');
+const todasObras = () => Object.values({...banco.obras, [atual]: estado()});
+function comEquipe(d) {
+  const e = indicesDaEquipe(todasObras());
+  if (!e.n) return d;
+  const campos = {...d.campos}, precos = {...d.precos};
+  for (const k in e.prod) precos['prod_' + k] = prodDe(e.prod[k]);
+  for (const k of ['prodInt', 'prodExt']) if (e[k]) precos[k] = prodDe(e[k]);
+  for (const k of ['perda', 'perdaArg']) if (e[k]) campos[k] = perdaDe(e[k]);
+  return {...d, campos, precos};
+}
+function lerReal() { return {...Object.fromEntries(REAL.map(k => [k, $(k).value])), blocos: {...realBlocos}}; }
+function mostrarReal(real) {
+  for (const k of REAL) $(k).value = real?.[k] ?? '';
+  realBlocos = {...real?.blocos};
+  $('realBlocos').dataset.chaves = '';
+}
+function tabela(corpo, linhasTab) {
+  corpo.replaceChildren(...linhasTab.map(cels => {
+    const tr = document.createElement('tr');
+    cels.forEach((x, i) => { const c = document.createElement(i ? 'td' : 'th'); if (!i) c.scope = 'row'; c.textContent = x; tr.append(c); });
+    return tr;
+  }));
+}
+function compararReal(t, c, chaves) {
+  const onde = $('realBlocos');
+  if (onde.dataset.chaves !== chaves.join()) {
+    onde.dataset.chaves = chaves.join();
+    onde.replaceChildren(...chaves.map(k => {
+      const d = document.createElement('div'), l = document.createElement('label'), i = document.createElement('input');
+      i.id = 'real_' + k; l.htmlFor = i.id; i.inputMode = 'decimal'; i.value = realBlocos[k] ?? '';
+      l.textContent = 'Blocos usados' + (chaves.length > 1 ? `, ${medidas(BLOCOS[k]).replaceAll(' ', '')} ${BLOCOS[k].tipo.replace('de ', '')}` : '');
+      i.addEventListener('input', () => realBlocos[k] = i.value);
+      d.append(l, i); return d;
+    }));
+  }
+  const temReb = !!t?.areaReboco;
+  $('campoRealReb').hidden = !temReb;
+  for (const e of [...REAL.map($), ...onde.querySelectorAll('input')]) e.setAttribute('aria-invalid', String(e.value.trim() !== '' && !(ler(e) > 0)));
+  const linhasReal = [];
+  if (t) {
+    const add = (nome, prev, x, un, casas = 1) => {
+      const n = positivo(x); if (!n) return;
+      const dif = prev > 0 ? (n / prev - 1) * 100 : NaN, s = fmt(dif, 0);
+      linhasReal.push([nome, fmt(prev, casas) + un, fmt(n, casas) + un, Number.isFinite(dif) ? (dif > 0 && s !== '0' ? '+' : '') + (s === '-0' ? '0' : s) + '%' : '–']);
+    };
+    add('Dias, alvenaria' + (t.verga ? ' e vergas' : ''), t.diasParede + t.diasVerga, $('realDias').value, '');
+    if (temReb) add('Dias, reboco', t.diasReboco, $('realDiasReb').value, '');
+    for (const k of chaves) add('Blocos' + (chaves.length > 1 ? ' ' + medidas(BLOCOS[k]).replaceAll(' ', '') : ''), t.blocos[k], realBlocos[k], '', 0);
+    add('Cimento, sacos', t.sacos, $('realCimento').value, '');
+    add('Areia, m³', t.areia, $('realAreia').value, '', 2);
+    const dias = positivo($('realDias').value) + (temReb ? positivo($('realDiasReb').value) : 0);
+    if (positivo($('realDias').value) && (!temReb || positivo($('realDiasReb').value)) && Number.isFinite(c.mo) && c.mo > 0) {
+      const mo = Math.round(dias * c.porDia * 100) / 100, dif = fmt((mo / c.mo - 1) * 100, 0);
+      linhasReal.push(['Mão de obra', reais(c.mo), reais(mo), (mo > c.mo && dif !== '0' ? '+' : '') + (dif === '-0' ? '0' : dif) + '%']);
+    }
+  }
+  tabela($('linhasReal'), linhasReal);
+  $('tabReal').hidden = !linhasReal.length;
+  const x = indicesDaObra(estado());
+  $('alertaReal').textContent = x?.alertas.length ? x.alertas.join(' ') + ' Confira o que foi anotado; esse item fica fora dos índices.' : x?.poucoCimento ? 'Com menos de 10 sacos previstos, o cimento aparece na comparação, mas não entra nos índices: o arredondamento do saco distorce a perda.' : '';
+
+  const e = indicesDaEquipe(todasObras()), indices = [];
+  for (const k in e.prod) indices.push([nomeBloco(BLOCOS[k]), prodDe(e.prod[k]) + ' m²/dia', porDia(BLOCOS[k].ped) + ' m²/dia']);
+  if (e.prodInt) indices.push(['Chapisco e reboco interno', prodDe(e.prodInt) + ' m²/dia', precosIniciais.prodInt + ' m²/dia']);
+  if (e.prodExt) indices.push(['Chapisco e reboco externo', prodDe(e.prodExt) + ' m²/dia', precosIniciais.prodExt + ' m²/dia']);
+  if (e.perda) indices.push(['Perda de blocos', perdaDe(e.perda) + '%', camposIniciais.perda + '%']);
+  if (e.perdaArg) indices.push(['Perda extra de argamassa', perdaDe(e.perdaArg) + '%', camposIniciais.perdaArg + '%']);
+  tabela($('linhasEquipe'), indices);
+  $('equipe').hidden = !e.n;
+  $('baseEquipe').textContent = e.n ? `Média de ${plural(e.n, 'obra')} com o real anotado, com mais peso para as maiores. Produção por pedreiro.` + (e.n < 3 ? ' Com menos de três obras, trate como indício.' : '') : '';
+  const anotada = comReal(estado());
+  $('usarEquipe').hidden = anotada;
+  $('notaEquipe').textContent = anotada ? 'Esta obra já tem o real anotado, por isso o previsto dela não muda. Os índices entram sozinhos ao tocar em Nova.' : 'Obras novas já começam com estes índices.';
+}
+
+// ---- Importação: tabela exportada do Revit (.txt/.csv) ou planta em DXF do AutoCAD ----
+const FATOR_UN = {m: 1, cm: .01, mm: .001};
+const semAcento = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+function textoDe(buf) {
+  const u = new Uint8Array(buf), tenta = (nome, op) => new TextDecoder(nome, op).decode(u);
+  if (u[0] === 0xff && u[1] === 0xfe) return tenta('utf-16le');
+  if (u[0] === 0xfe && u[1] === 0xff) return tenta('utf-16be');
+  try { return tenta('utf-8', {fatal: true}); } catch { return tenta('windows-1252'); }
+}
+function celulas(texto, sep) {
+  const ls = []; let l = [], c = '', aspas = false;
+  for (let i = 0; i < texto.length; i++) {
+    const x = texto[i];
+    if (aspas) { if (x !== '"') c += x; else if (texto[i + 1] === '"') { c += x; i++; } else aspas = false; }
+    else if (x === '"' && !c) aspas = true;
+    else if (x === sep) { l.push(c); c = ''; }
+    else if (x === '\n') { l.push(c); ls.push(l); l = []; c = ''; }
+    else if (x !== '\r') c += x;
+  }
+  l.push(c); ls.push(l);
+  return ls;
+}
+// "4,00 m", "1.280,50", "3500 mm" viram {n, un}
+function numeroTabela(t = '') {
+  const p = t.replace(/\s/g, '').match(/^([\d.,]+)(mm|cm|m²|m2|m)?$/i);
+  if (!p) return null;
+  let s = p[1]; const un = p[2]?.toLowerCase().replace(/[²2]/, '');
+  const v = s.lastIndexOf(','), q = s.lastIndexOf('.');
+  if (v >= 0 && q >= 0) s = v > q ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+  else if (un === 'mm' && /^\d{1,3}([.,]\d{3})+$/.test(s)) s = s.replace(/[.,]/g, '');
+  else s = s.replace(',', '.');
+  const n = Number(s);
+  return n > 0 ? {n, un} : null;
+}
+// Pela medida do meio: parede costuma ter de 1 a 10 m; vão, de 0,3 a 3 m.
+const deduzir = (ns, corte = 1000) => { const o = [...ns].sort((a, b) => a - b), md = o[o.length >> 1]; return md >= corte ? 'mm' : md >= 25 ? 'cm' : 'm'; };
+function lerTabela(texto) {
+  let melhor = null;
+  for (const sep of ['\t', ';', ',']) {
+    const ls = celulas(texto, sep), i = ls.findIndex(l => {
+      const c = l.map(semAcento), tem = re => c.some(x => re.test(x));
+      return tem(/^(compr|length)/) && tem(/altura|height|^area/) || tem(/^(largura|width)/) && tem(/^(altura|height)/);
+    });
+    if (i >= 0) { melhor = {ls, i}; break; }
+  }
+  if (!melhor) throw Error('Não achei as colunas. A tabela de paredes precisa de Comprimento e Altura; a de portas ou janelas, de Largura e Altura.');
+  const cab = melhor.ls[melhor.i].map(semAcento), col = re => cab.findIndex(x => re.test(x));
+  const cComp = col(/^(compr|length)/), eParede = cComp >= 0;
+  const cAlt = col(/altura|height/), cArea = col(/^area/), cQtd = col(/^(contagem|count|quantidade|qtd)/);
+  const c1 = eParede ? cComp : col(/^(largura|width)/);
+  const unCab = c => cab[c]?.match(/\((mm|cm|m)\)/)?.[1];
+  const itens = []; let ignoradas = 0;
+  for (const l of melhor.ls.slice(melhor.i + 1)) {
+    if (!l.some(x => x.trim()) || l.some(x => /^(total|grand total)/.test(semAcento(x)))) continue;
+    const a = numeroTabela(l[c1]), h = numeroTabela(l[cAlt]), s = numeroTabela(l[cArea]), q = numeroTabela(l[cQtd]);
+    if (!a || !(h || eParede && s)) { ignoradas++; continue; }
+    itens.push({a: a.n, ua: a.un || unCab(c1), h: h?.n, uh: h?.un || unCab(cAlt), s: s?.n, q: Math.min(Math.round(q?.n || 1), 500)});
+  }
+  if (!itens.length) throw Error('Achei as colunas, mas nenhuma linha com medidas válidas.');
+  return {tipo: eParede ? 'paredes' : 'vaos', itens, ignoradas, porArea: itens.some(i => !i.h)};
+}
+function lerDXF(texto) {
+  const L = texto.split(/\r\n|\r|\n/), segs = []; let unid = '', secao = '', e = null, poli = null;
+  const trecho = (p, q) => { // com curvatura (bulge), usa o comprimento do arco
+    const c = Math.hypot(q.x - p.x, q.y - p.y), t = 4 * Math.atan(Math.abs(p.b || 0));
+    return t ? c * t / (2 * Math.sin(t / 2)) : c;
+  };
+  const caminho = (camada, v, fechada) => {
+    for (let i = 1; i < v.length + (fechada ? 1 : 0); i++) segs.push({camada, n: trecho(v[i - 1], v[i % v.length])});
+  };
+  const fim = () => {
+    if (!e || secao !== 'ENTITIES' || e.papel) return;
+    if (e.t === 'LINE') segs.push({camada: e.c, n: Math.hypot(e.x2 - e.v[0]?.x, e.y2 - e.v[0]?.y)});
+    else if (e.t === 'ARC') segs.push({camada: e.c, n: e.r * ((e.a2 - e.a1 + 360) % 360 || 360) * Math.PI / 180});
+    else if (e.t === 'LWPOLYLINE') caminho(e.c, e.v, e.f & 1);
+    else if (e.t === 'POLYLINE') poli = {c: e.c, f: e.f, v: []};
+    else if (e.t === 'VERTEX' && poli && e.v[0]) poli.v.push(e.v[0]);
+    else if (e.t === 'SEQEND' && poli) { caminho(poli.c, poli.v, poli.f & 1); poli = null; }
+  };
+  for (let i = 0; i + 1 < L.length; i += 2) {
+    const k = Number(L[i]), v = L[i + 1].trim(), n = Number(v);
+    if (k === 0) { fim(); e = {t: v, v: [], c: '0', f: 0}; if (v === 'ENDSEC') secao = ''; }
+    else if (k === 2 && e?.t === 'SECTION') secao = v;
+    else if (k === 9) unid = v;
+    else if (k === 70 && unid === '$INSUNITS') { unid = {4: 'mm', 5: 'cm', 6: 'm'}[n] || ' '; segs.un = unid.trim(); }
+    else if (!e) continue;
+    else if (k === 8) e.c = v;
+    else if (k === 67) e.papel = n === 1;
+    else if (k === 70) e.f = n;
+    else if (k === 10) e.v.push({x: n, y: 0});
+    else if (k === 20 && e.v.length) e.v.at(-1).y = n;
+    else if (k === 42 && e.v.length) e.v.at(-1).b = n;
+    else if (k === 11) e.x2 = n; else if (k === 21) e.y2 = n;
+    else if (k === 40) e.r = n; else if (k === 50) e.a1 = n; else if (k === 51) e.a2 = n;
+  }
+  fim();
+  const camadas = new Map();
+  for (const s of segs) if (s.n > 0) camadas.set(s.camada, [...(camadas.get(s.camada) || []), s.n]);
+  if (!camadas.size) throw Error('Não achei linhas nem polilinhas soltas no desenho. Se as paredes estão dentro de blocos, exploda-os antes de salvar o DXF.');
+  return {tipo: 'dxf', camadas, un: segs.un};
+}
+let arquivo = null, importado = null;
+async function abrirArquivo(f) {
+  arquivo = importado = null;
+  if (f) try {
+    const buf = await f.arrayBuffer(), texto = textoDe(buf);
+    if (/^AC10\d\d/.test(texto)) throw Error('Este é um DWG. No AutoCAD, use Salvar como e escolha DXF.');
+    if (texto.startsWith('AutoCAD Binary DXF')) throw Error('Este DXF é binário. Salve de novo como DXF ASCII.');
+    arquivo = /\.dxf$/i.test(f.name) ? lerDXF(texto) : lerTabela(texto);
+    if (arquivo.tipo === 'dxf') {
+      const soma = v => v.reduce((a, b) => a + b, 0);
+      const cs = [...arquivo.camadas].sort((a, b) => soma(b[1]) - soma(a[1]));
+      $('impCamada').replaceChildren(...cs.map(([c, v]) => new Option(`${c} (${v.length} ${v.length > 1 ? 'trechos' : 'trecho'})`, c)));
+      $('impCamada').value = (cs.find(([c]) => /pared|wall|alven/i.test(c)) || cs[0])[0];
+    }
+  } catch (erro) { arquivo = {erro: erro.message}; }
+  previa();
+}
+function previa() {
+  importado = null;
+  const dxf = arquivo?.tipo === 'dxf', escolha = $('impUn').value, m3 = n => Math.round(n * 1000) / 1000;
+  $('impDxf').hidden = !dxf;
+  let msg = arquivo?.erro || '';
+  if (arquivo && !arquivo.erro) {
+    let un, linhasImp = [], extra = '';
+    if (dxf) {
+      const v = arquivo.camadas.get($('impCamada').value), alt = campo($('impAlt'), .01);
+      un = escolha || arquivo.un || deduzir(v);
+      const comps = v.map(n => n * FATOR_UN[un]).filter(n => n >= .05), total = comps.reduce((a, b) => a + b, 0);
+      if (!Number.isNaN(alt)) linhasImp = $('impDes').value === 'dupla' ? [[m3(total / 2), alt]] : comps.map(c => [m3(c), alt]);
+      if ($('impDes').value === 'dupla') extra = ' As linhas duplas foram somadas e divididas por 2, numa linha só.';
+    } else {
+      const soltas = arquivo.itens.filter(i => !i.ua).map(i => i.a), ded = soltas.length ? deduzir(soltas, arquivo.tipo === 'vaos' ? 300 : 1000) : '';
+      un = escolha || ded || arquivo.itens[0].ua;
+      const conv = (n, u) => n * FATOR_UN[u || un];
+      for (const i of arquivo.itens) {
+        const a = conv(i.a, i.ua), h = i.h ? conv(i.h, i.uh) : i.s / a;
+        if (arquivo.tipo === 'vaos') linhasImp.push([m3(a), m3(h), i.q]);
+        else for (let k = 0; k < i.q; k++) linhasImp.push([m3(a), m3(h)]);
+      }
+      if (arquivo.porArea) extra = ' Sem coluna de altura, usei a área do Revit, que já desconta portas e janelas: não lance os vãos de novo.';
+      if (arquivo.ignoradas) extra += ` Ignorei ${arquivo.ignoradas} ${arquivo.ignoradas > 1 ? 'linhas sem medida' : 'linha sem medida'}.`;
+    }
+    if (linhasImp.length) {
+      const tipo = dxf ? 'paredes' : arquivo.tipo, area = linhasImp.reduce((s, [a, h, q = 1]) => s + a * h * q, 0);
+      importado = {tipo, linhas: linhasImp};
+      msg = `${linhasImp.length} ${tipo === 'paredes' ? (linhasImp.length > 1 ? 'paredes' : 'parede') : (linhasImp.length > 1 ? 'linhas de vãos' : 'linha de vão')}, `
+        + (tipo === 'paredes' ? `${fmt(linhasImp.reduce((s, l) => s + l[0], 0))} m de comprimento, ` : '') + `${fmt(area)} m². Unidade: ${un}.` + extra;
+    } else msg = 'Nada para importar com essas opções.';
+  }
+  $('impMsg').textContent = msg;
+  $('impAcoes').hidden = !importado;
+}
+function aplicarImportacao(trocar) {
+  if (!importado) return;
+  const {tipo, linhas: ls} = importado, txt = n => String(n).replace('.', ',');
+  if (trocar) $(tipo).replaceChildren();
+  ls.forEach(l => LISTAS[tipo](...l.map(txt)));
+  $('impArq').value = ''; arquivo = null; previa(); mudou();
+  $('impMsg').textContent = `Pronto: ${ls.length} ${ls.length > 1 ? 'linhas importadas' : 'linha importada'} em ${tipo === 'paredes' ? 'Paredes' : 'Portas e janelas'}.`;
+}
+
+// ---- Obras salvas neste navegador ----
+// Preço ou produção igual ao inicial não é salvo, para que uma atualização da tabela SINAPI no arquivo continue valendo.
+const CHAVE_ANTIGA = 'calculadora-alvenaria', CHAVE_V2 = 'calculadora-alvenaria-obras', CHAVE = 'calculadora-alvenaria-grupos';
+const SIMPLES = ['junta', 'perda', 'perdaArg', 'cal', 'traco', 'lista', 'compA', 'compB', 'bdi', 'verga', 'transpasse', 'espInt', 'espExt', 'mo', 'pedreiros', 'serventes'];
+const LISTAS = {paredes: parede, vaos: vao, concreto: pilarViga};
+const COM_PRECO = {cimento: 'pCimento', cal: 'pCal', areia: 'pAreia', diaPed: 'diaPed', diaServ: 'diaServ', prodInt: 'prodInt', prodExt: 'prodExt',
+  ...Object.fromEntries(Object.keys(ITENS_VERGA).map(k => ['preco' + k, 'p' + k]))};
+const EXEMPLO = {versao: 3, nome: 'Obra 1', campos: {verga: 'pre'}, grupos: [{nome: 'Paredes', bloco: 'ceramico', reboco: 'sem', listas: {paredes: [['4', '2,8'], ['3', '2,8'], ['4', '2,8'], ['3', '2,8']], vaos: [['0,8', '2,1', '1'], ['1,2', '1,2', '1']], concreto: []}}]};
+function precosAtuais() {
+  const p = {...precoBloco};
+  for (const k in COM_PRECO) p[k] = $(COM_PRECO[k]).value;
+  for (const k in prodBloco) p['prod_' + k] = prodBloco[k];
+  return p;
+}
+const precosIniciais = precosAtuais();
+const camposIniciais = Object.fromEntries(SIMPLES.map(id => [id, $(id).value]));
+let banco = {versao: 1, atual: '', obras: {}}, atual = '', guarda = true;
+let gaveta = CHAVE; // onde este navegador guarda as obras; na página do claude.ai, uma gaveta por conta
+const novoId = () => 'o' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const listasOk = l => l && Object.keys(LISTAS).every(k => Array.isArray(l[k]) && l[k].every(Array.isArray));
+// Devolve a obra no formato atual, ou null. Até a versão 2 a obra tinha um grupo só, solto em listas e campos.
+function normalizar(d) {
+  if (!d || typeof d !== 'object') return null;
+  const campos = {...d.campos};
+  let gs = d.grupos;
+  if (!Array.isArray(gs)) {
+    gs = [{nome: 'Paredes', bloco: campos.bloco, reboco: campos.reboco, listas: d.listas}];
+    // antes da versão 2 a perda de argamassa era somada ao volume das juntas; o consumo oficial já a inclui
+    if (!(d.versao >= 2)) campos.perdaArg = '0';
+  }
+  campos.verga ??= 'sem'; // obra salva antes das vergas: mantém o total que a pessoa já tinha
+  if (!gs.length || !gs.every(g => listasOk(g?.listas))) return null;
+  gs = gs.map(g => ({nome: String(g.nome ?? ''), bloco: Object.hasOwn(BLOCOS, g.bloco) ? g.bloco : 'ceramico',
+    reboco: Object.hasOwn(FACES, g.reboco) ? g.reboco : 'sem', listas: g.listas}));
+  return {versao: 3, nome: d.nome ?? '', cliente: d.cliente ?? '', campos, grupos: gs, grupoAtual: gs[d.grupoAtual] ? d.grupoAtual : 0, precos: d.precos || {}, real: d.real && typeof d.real === 'object' ? d.real : null, medicao: normalizarMedicao(d.medicao), proposta: normalizarProposta(d.proposta)};
+}
+
+function estado() {
+  lerGrupo();
+  const d = {versao: 3, nome: $('obraNome').value, cliente: $('obraCliente').value, campos: {}, grupos: structuredClone(grupos), grupoAtual: gi, precos: {}, real: lerReal(), medicao: normalizarMedicao(structuredClone(medicao)), proposta: lerProposta()};
+  for (const id of SIMPLES) d.campos[id] = $(id).value;
+  for (const [k, v] of Object.entries(precosAtuais())) if (v !== precosIniciais[k]) d.precos[k] = v;
+  return d;
+}
+function mostrar(d) {
+  d = normalizar(d) || normalizar(EXEMPLO);
+  $('obraNome').value = d.nome; $('obraCliente').value = d.cliente;
+  for (const id of SIMPLES) {
+    $(id).value = d.campos[id] ?? camposIniciais[id];
+    if ($(id).selectedIndex === -1) $(id).value = camposIniciais[id]; // opção que não existe mais
+  }
+  const p = {...precosIniciais, ...d.precos};
+  for (const k in BLOCOS) { precoBloco[k] = String(p[k]); prodBloco[k] = String(p['prod_' + k]); }
+  for (const k in COM_PRECO) $(COM_PRECO[k]).value = p[k];
+  mostrarReal(d.real); $('msgEquipe').textContent = '';
+  for (const k of PROPOSTA) $(k).value = d.proposta?.[k] ?? '';
+  medicao = structuredClone(d.medicao) || {precos: {}, exec: {}, fechadas: []};
+  $('medEtapas').dataset.chaves = ''; $('medMsg').textContent = ''; $('medDesfazer').textContent = 'Excluir a última';
+  grupos = structuredClone(d.grupos);
+  abrirGrupo(d.grupoAtual);
+}
+function doBloco() { $('prod').value = prodBloco[$('bloco').value]; }
+// Relê antes de gravar, para não apagar obras criadas em outra aba.
+function lerBanco(chave = gaveta) {
+  try { const b = JSON.parse(localStorage.getItem(chave)); if (b?.obras && typeof b.obras === 'object') return b; } catch {}
+  return null;
+}
+function gravar() {
+  limparLixeira();
+  try { localStorage.setItem(gaveta, JSON.stringify(banco)); guarda = true; } catch { guarda = false; }
+  $('salvo').textContent = textoSinc() || (guarda ? 'As obras ficam salvas só neste aparelho e abrem sem internet. Baixe uma cópia para guardar ou levar a outro aparelho.' : 'Este navegador não permitiu salvar as obras.');
+}
+// Lixeira: a obra excluída fica guardada por 30 dias, com medições e pagamentos.
+const DIAS_LIXEIRA = 30, venceu = em => !(em > Date.now() - DIAS_LIXEIRA * 864e5);
+const lixeira = () => banco.lixeira ||= {};
+function porNaLixeira(id, obra, em) { if (obra && !banco.obras[id] && !venceu(em)) lixeira()[id] = {obra, em}; }
+function limparLixeira() { for (const [id, x] of Object.entries(lixeira())) if (banco.obras[id] || venceu(x?.em) || !x.obra) delete banco.lixeira[id]; }
+function listarLixeira() {
+  const itens = Object.entries(lixeira()).filter(([id, x]) => !banco.obras[id] && !venceu(x?.em) && normalizar(x?.obra)).sort((a, b) => b[1].em - a[1].em);
+  const chaves = itens.map(([id, x]) => id + x.em).join(), dia = ms => new Date(ms).toLocaleDateString('pt-BR');
+  $('lixeira').hidden = !itens.length;
+  if ($('listaLixeira').dataset.chaves === chaves) return;
+  $('listaLixeira').dataset.chaves = chaves;
+  $('tituloLixeira').textContent = `Lixeira (${itens.length})`;
+  $('listaLixeira').replaceChildren(...itens.map(([id, x]) => {
+    const li = document.createElement('li'), s = document.createElement('span'), p = document.createElement('small'), b = document.createElement('button'), nome = x.obra.nome?.trim() || 'Obra sem nome';
+    s.textContent = nome + (x.obra.cliente?.trim() ? ' – ' + x.obra.cliente.trim() : ''); p.textContent = `Excluída em ${dia(x.em)}. Fica até ${dia(x.em + DIAS_LIXEIRA * 864e5)}.`; s.append(p);
+    b.type = 'button'; b.textContent = 'Recuperar'; b.setAttribute('aria-label', 'Recuperar ' + nome); b.onclick = () => recuperar(id);
+    li.append(s, b); return li;
+  }));
+}
+function recuperar(id) {
+  salvar();
+  const obra = normalizar(lixeira()[id]?.obra);
+  if (!obra) return;
+  delete banco.lixeira[id];
+  const novo = banco.obras[id] ? novoId() : id;
+  banco.obras[novo] = obra; sinc.apagar.delete(id);
+  if (sinc.col) { porBase(id, ''); sinc.sujas.add(novo); } // base vazia: conta como mudança feita depois da exclusão
+  gravar(); abrirObra(novo, obra); agendar();
+  $('msgObra').textContent = `“${obra.nome.trim() || 'Obra sem nome'}” foi recuperada.`;
+}
+function salvar() {
+  if (guarda) banco = lerBanco() || banco;
+  banco.obras[atual] = estado(); banco.atual = atual;
+  gravar(); listarObras(); anotarMudanca(atual);
+}
+function listarObras() {
+  $('obra').replaceChildren(...Object.entries(banco.obras).map(([id, d]) =>
+    new Option((d?.nome?.trim() || 'Obra sem nome') + (d?.cliente?.trim() ? ' – ' + d.cliente.trim() : ''), id)));
+  $('obra').value = atual;
+  listarLixeira();
+}
+function abrirObra(id, d) { limparPagamento(); atual = id; mostrar(d); $('excluir').textContent = 'Excluir'; mudou(); }
+function novaObra(d) { salvar(); abrirObra(novoId(), d); $('obraNome').focus(); $('obraNome').select(); }
+function mudou() { atualizar(); salvar(); }
+
+// ---- Sincronização: na página do claude.ai, cada obra vai também para a área privada da conta de quem usa ----
+// "Marca" é o conteúdo da obra em forma fixa. Comparar a marca daqui, a da nuvem e a da última vez em que as duas
+// eram iguais (base) mostra quem mudou. Se os dois lados mudaram, ficam as duas versões: nada é descartado.
+const CHAVE_SINC = CHAVE + '-sinc', ESPERA_ENVIO = 1500, TENTAR_DE_NOVO = 15000;
+const sinc = {col: null, pronto: false, base: {}, apagar: new Set(), purgar: new Set(), sujas: new Set(), enviados: {}, ocupado: false, erro: '', hora: '', timer: 0};
+// Cada gravação leva "visto": a última gravação de cada tela aberta que ela já conhecia. Se chega uma versão
+// que não conhecia a minha, dois aparelhos gravaram no mesmo instante e a minha foi atropelada.
+const EU = novoId();
+sinc.visto = {}; sinc.meu = 0;
+const atropelou = (id, doc) => (sinc.visto[id]?.[EU] || 0) > (doc.visto?.[EU] || 0);
+const antiga = (id, doc) => { // resposta atrasada: só traz o que esta tela já conhecia, e menos
+  const a = doc.visto || {}, b = sinc.visto[id] || {}, k = Object.keys(a);
+  return k.length > 0 && k.every(x => a[x] <= (b[x] || 0)) && Object.keys(b).some(x => b[x] > (a[x] || 0));
+};
+const novoVisto = doc => { // guarda as 40 telas mais recentes
+  sinc.meu = Math.max(sinc.meu + 1, Date.now());
+  return Object.fromEntries(Object.entries({...doc?.visto, [EU]: sinc.meu}).sort((a, b) => b[1] - a[1]).slice(0, 40));
+};
+const ordenado = x => Array.isArray(x) ? x.map(ordenado) : x && typeof x === 'object' ? Object.fromEntries(Object.keys(x).sort().map(k => [k, ordenado(x[k])])) : x;
+function marca(bruta) {
+  const d = normalizar(bruta);
+  if (!d) return '';
+  const cheios = o => Object.fromEntries(Object.entries(o || {}).filter(([, v]) => typeof v !== 'object' && String(v ?? '').trim()).map(([k, v]) => [k, String(v)]));
+  const vaoCheio = l => [...l.slice(0, 3), l[3] === 'porta' || l[3] === 'janela' ? l[3] : tipoDoVao(ler({value: String(l[1] ?? '')}))];
+  return JSON.stringify(ordenado({nome: d.nome, cliente: d.cliente, real: cheios(d.real), usados: cheios(d.real?.blocos),
+    medicao: d.medicao || undefined, proposta: d.proposta || undefined, // ausentes quando vazias, para a marca de obras antigas não mudar
+    campos: Object.fromEntries(SIMPLES.map(id => [id, String(d.campos[id] ?? camposIniciais[id])])),
+    precos: Object.fromEntries(Object.entries(d.precos).filter(([k, v]) => k in precosIniciais && String(v) !== precosIniciais[k])),
+    grupos: d.grupos.map(g => ({...g, listas: {...g.listas, vaos: g.listas.vaos.map(vaoCheio)}}))}));
+}
+const obraLocal = id => id === atual ? estado() : ((guarda && lerBanco()) || banco).obras[id];
+const ehExemplo = m => [EXEMPLO, {...EXEMPLO, campos: {}}].some(x => m === marca(x)); // o segundo é o exemplo salvo antes das vergas
+const exemploIntacto = (id, m) => sinc.base[id] === undefined && ehExemplo(m);
+function lerSinc(chave = gaveta + '-sinc') { try { return JSON.parse(localStorage.getItem(chave)) || {}; } catch { return {}; } }
+function guardarSinc(id) { // só mexe nesta obra, para não desfazer o que outra aba guardou
+  try {
+    const s = lerSinc(), base = s.conta === sinc.conta && s.base || {}, apagar = new Set(s.conta === sinc.conta && s.apagar || []);
+    if (sinc.base[id] === undefined) delete base[id]; else base[id] = sinc.base[id];
+    if (sinc.apagar.has(id)) apagar.add(id); else apagar.delete(id);
+    localStorage.setItem(gaveta + '-sinc', JSON.stringify({conta: sinc.conta, base, apagar: [...apagar]}));
+  } catch {}
+}
+function porBase(id, m) { if (m === undefined) delete sinc.base[id]; else sinc.base[id] = m; guardarSinc(id); }
+function textoSinc() {
+  if (!sinc.col) return '';
+  if (sinc.erro === 'fim') return 'A sincronização parou. Recarregue a página. ' + (guarda ? 'As obras continuam salvas neste navegador.' : 'Copie a lista antes de sair.');
+  if (sinc.erro === 'cheio') return 'Uma obra não coube ou não pôde ser gravada na sua conta. ' + (guarda ? 'Ela continua salva neste navegador.' : '');
+  if (sinc.erro) return 'Sem conexão com a sua conta. ' + (guarda ? 'As mudanças ficam neste navegador e sobem quando a conexão voltar.' : 'Não feche a página até a conexão voltar.');
+  if (!sinc.pronto || sinc.ocupado || sinc.sujas.size || sinc.apagar.size) return 'Sincronizando as obras…';
+  return `Obras sincronizadas com a sua conta do Claude às ${sinc.hora}. Entre com a mesma conta em outro aparelho para ver as mesmas obras. Excluir manda para a lixeira em todos.`;
+}
+function mostrarSinc() { const t = textoSinc(); if (t && $('salvo').textContent !== t) $('salvo').textContent = t; }
+function agendar(ms = ESPERA_ENVIO) { clearTimeout(sinc.timer); if (sinc.col && (sinc.sujas.size || sinc.apagar.size || sinc.purgar.size)) sinc.timer = setTimeout(enviar, ms); }
+function anotarMudanca(id) {
+  if (!sinc.col) return;
+  const d = obraLocal(id), m = d ? marca(d) : '';
+  if (m && m !== sinc.base[id] && !exemploIntacto(id, m)) { sinc.sujas.add(id); agendar(); } else sinc.sujas.delete(id);
+  mostrarSinc();
+}
+// Compara uma obra da nuvem com a daqui. Mexe em banco.obras; quem chama grava e redesenha.
+function avaliar(id, doc, r) {
+  if (antiga(id, doc)) return;
+  const local = banco.obras[id], mL = local ? marca(local) : undefined, base = atropelou(id, doc) ? null : sinc.base[id];
+  sinc.visto[id] = doc.visto || {};
+  if (doc.apagada) {
+    const era = normalizar(doc.obra); // a exclusão leva a obra junto, para a lixeira dos outros aparelhos
+    if (sinc.apagar.delete(id) || !local) { porNaLixeira(id, era, doc.em); return porBase(id, ''); }
+    porBase(id, '');
+    if (mL !== base) return void sinc.sujas.add(id); // mudou aqui depois: a mudança vale mais que a exclusão
+    delete banco.obras[id]; sinc.sujas.delete(id); porNaLixeira(id, era || local, doc.em);
+    r.avisos.push(`“${local.nome || 'Obra sem nome'}” foi excluída em outro aparelho e está na lixeira.`);
+    if (id === atual) r.reabrir = true;
+    return;
+  }
+  const nova = normalizar(doc.obra), mN = marca(doc.obra);
+  if (!mN) return;
+  const minha = base !== null && sinc.enviados[id]?.has(mN);
+  if (sinc.apagar.has(id)) {
+    if (mN === base || minha) return;
+    sinc.apagar.delete(id);
+    r.avisos.push(`“${nova.nome}” voltou: foi alterada em outro aparelho.`);
+  }
+  if (mL === mN) { sinc.sujas.delete(id); return porBase(id, mN); }
+  if (local && minha) { sinc.sujas.add(id); return porBase(id, mN); } // eco do que saiu daqui, enquanto a pessoa seguia digitando
+  if (local && mN === base) return void sinc.sujas.add(id);
+  if (local && mL !== base && !exemploIntacto(id, mL)) {
+    const outra = novoId(), nome = (local.nome.trim() || 'Obra sem nome') + ' (outra versão)';
+    banco.obras[outra] = {...local, nome}; sinc.sujas.add(outra);
+    r.avisos.push(`“${nova.nome}” mudou em dois aparelhos ao mesmo tempo. Guardei as duas; compare e exclua a que não serve.`);
+    if (id === atual) { atual = outra; $('obraNome').value = nome; } // quem está digitando segue na sua versão
+  } else if (id === atual) r.reabrir = true;
+  banco.obras[id] = nova; delete lixeira()[id]; sinc.sujas.delete(id); delete sinc.enviados[id]; porBase(id, mN);
+}
+function conciliar(docs, completo) { // docs: [id, dados]
+  if (guarda) banco = lerBanco() || banco;
+  banco.obras[atual] = estado();
+  for (const id of lerSinc().apagar || []) if (!banco.obras[id]) sinc.apagar.add(id);
+  const r = {avisos: [], reabrir: false}, vivas = docs.filter(([, x]) => !x.apagada && marca(x.obra));
+  for (const [id, x] of docs) { avaliar(id, x, r); if (x.apagada && x.obra && venceu(x.em)) sinc.purgar.add(id); }
+  if (completo) {
+    const nuvem = new Set(docs.map(([id]) => id));
+    for (const id in banco.obras) if (!nuvem.has(id)) {
+      const m = marca(banco.obras[id]);
+      if (exemploIntacto(id, m)) { // o exemplo sem uso sai de cena quando já existem obras de verdade
+        if (vivas.some(([v]) => banco.obras[v])) { delete banco.obras[id]; if (id === atual) r.reabrir = true; }
+      } else if (m && (!sinc.pronto || sinc.base[id] !== undefined)) { porBase(id, undefined); sinc.sujas.add(id); }
+    }
+    for (const id of [...sinc.apagar]) if (!nuvem.has(id)) { sinc.apagar.delete(id); porBase(id, undefined); }
+  }
+  if (!banco.obras[atual]) {
+    const recente = vivas.filter(([id]) => banco.obras[id]).sort((a, b) => (b[1].em || 0) - (a[1].em || 0))[0];
+    atual = recente?.[0] || Object.keys(banco.obras)[0] || novoId();
+    banco.obras[atual] ||= EXEMPLO; r.reabrir = true;
+  }
+  if (r.reabrir) {
+    const foco = document.activeElement?.id;
+    mostrar(banco.obras[atual]); banco.obras[atual] = estado();
+    if (foco && $(foco)) $(foco).focus({preventScroll: true});
+  }
+  banco.atual = atual;
+  atualizar(); gravar(); listarObras();
+  if (r.avisos.length) $('msgObra').textContent = r.avisos.join(' ');
+}
+const comPrazo = p => Promise.race([p, new Promise((_, erro) => setTimeout(erro, 30000, {code: 'unavailable'}))]);
+async function enviar() { // uma obra por vez; confere a nuvem antes de gravar
+  if (sinc.ocupado || !sinc.pronto || sinc.erro === 'fim') return;
+  sinc.ocupado = true; let id, cheio = false;
+  mostrarSinc();
+  try {
+    while (sinc.apagar.size || sinc.sujas.size) {
+      id = [...sinc.apagar, ...sinc.sujas][0];
+      const ref = sinc.col.doc(id), s = await comPrazo(ref.get());
+      if (s.metadata?.fromCache) throw {code: 'unavailable'};
+      const doc = s.exists ? s.data() : null, mN = doc ? doc.apagada ? '' : marca(doc.obra) : undefined;
+      const conhecida = !doc || !atropelou(id, doc) && ( mN === sinc.base[id] || sinc.enviados[id]?.has(mN));
+      if (sinc.apagar.has(id)) {
+        if (!conhecida && !doc.apagada) { conciliar([[id, doc]], false); continue; }
+        if (doc && !doc.apagada) { const visto = novoVisto(doc); const x = ((guarda && lerBanco()) || banco).lixeira?.[id], obra = normalizar(x?.obra); await comPrazo(ref.set({apagada: true, ...(obra && {obra}), em: x?.em || Date.now(), visto})); sinc.visto[id] = visto; }
+        sinc.apagar.delete(id); sinc.sujas.delete(id); porBase(id, doc ? '' : undefined);
+        if (obraLocal(id)) sinc.sujas.add(id); // foi recuperada enquanto a exclusão subia
+        continue;
+      }
+      const d = obraLocal(id), m = d ? marca(d) : '';
+      sinc.sujas.delete(id);
+      if (!m || exemploIntacto(id, m)) continue;
+      if (m === mN) { porBase(id, m); sinc.visto[id] = doc.visto || {}; continue; }
+      if (!conhecida) { conciliar([[id, doc]], false); continue; }
+      (sinc.enviados[id] ||= new Set()).add(m);
+      const visto = novoVisto(doc), antes = sinc.visto[id];
+      try { await comPrazo(ref.set({obra: normalizar(d), em: Date.now(), visto})); }
+      catch (e) { if (!['invalid_argument', 'quota_exceeded', 'transform_error'].includes(e?.code)) throw e; cheio = true; continue; }
+      if (sinc.visto[id] !== antes) continue; // chegou outra versão durante a gravação e avaliar() já resolveu
+      sinc.visto[id] = visto; porBase(id, m);
+      const agora = obraLocal(id);
+      if (agora && !sinc.apagar.has(id) && marca(agora) !== m) sinc.sujas.add(id);
+    }
+    for (id of [...sinc.purgar]) { // passou dos 30 dias: tira o conteúdo e deixa só a marca de excluída
+      const ref = sinc.col.doc(id), s = await comPrazo(ref.get()), doc = s.exists ? s.data() : null;
+      if (s.metadata?.fromCache) throw {code: 'unavailable'};
+      if (doc?.apagada && doc.obra && venceu(doc.em)) { const visto = novoVisto(doc); await comPrazo(ref.set({apagada: true, em: doc.em, visto})); sinc.visto[id] = visto; }
+      sinc.purgar.delete(id);
+    }
+    id = undefined;
+    sinc.erro = cheio ? 'cheio' : ''; sinc.hora = new Date().toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'});
+  } catch (e) {
+    if (id && !sinc.apagar.has(id) && !sinc.purgar.has(id)) sinc.sujas.add(id);
+    sinc.erro = ['revoked', 'not_granted', 'capability_disabled', 'capability_removed'].includes(e?.code) ? 'fim' : 'rede';
+    if (sinc.erro === 'rede') agendar(TENTAR_DE_NOVO);
+  }
+  sinc.ocupado = false; mostrarSinc();
+}
+function escutar() {
+  const demora = setTimeout(() => { if (!sinc.pronto) { sinc.erro = 'rede'; mostrarSinc(); } }, 10000);
+  sinc.col.onSnapshot(s => {
+    if (s.metadata?.fromCache) return; // cópia antiga: espera a resposta de verdade
+    clearTimeout(demora);
+    const firmes = s.docs.filter(x => !x.metadata?.hasPendingWrites);
+    conciliar(firmes.map(x => [x.id, x.data()]), firmes.length === s.docs.length);
+    sinc.pronto = true; sinc.erro = ''; sinc.hora = new Date().toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'});
+    mostrarSinc(); agendar(200);
+  }, e => {
+    clearTimeout(demora);
+    const passa = e?.code === 'unavailable' || e?.code === 'resource_exhausted';
+    sinc.erro = passa ? 'rede' : 'fim'; mostrarSinc();
+    if (passa) setTimeout(escutar, 2 * TENTAR_DE_NOVO);
+  });
+}
+// Cada conta tem a própria gaveta neste navegador. A gaveta comum (CHAVE) só tem obras feitas antes de entrar numa
+// conta, ou da época em que não havia separação: vai inteira para a conta com que já sincronizava ou, se nenhuma, para esta.
+const CHAVE_CONTA = CHAVE + '-conta', gavetaDe = conta => CHAVE + '-' + conta;
+function gavetaInicial() { // até a conta responder, mostra a da última conta usada aqui
+  try { const c = localStorage.getItem(CHAVE_CONTA); if (c && lerBanco(gavetaDe(c))) gaveta = gavetaDe(c); } catch {}
+}
+function abrirGaveta(conta) { // false: não deu para separar, então não sincroniza
+  if (!guarda) return true;
+  salvar();
+  const nova = gavetaDe(conta), antes = gaveta;
+  let outra = antes !== CHAVE && antes !== nova;
+  try {
+    const comum = lerBanco(CHAVE);
+    if (comum) {
+      const s = lerSinc(CHAVE_SINC), dona = s.conta || conta, g = gavetaDe(dona), b = lerBanco(g) || {versao: 1, atual: '', obras: {}};
+      const vazia = !Object.keys(b.obras).length;
+      if (dona !== conta) outra = true;
+      for (const [id, d] of Object.entries(comum.obras)) {
+        const tem = b.obras[id], m = marca(d);
+        if (tem && marca(tem) === m || !vazia && ehExemplo(m)) continue;
+        const novo = tem ? novoId() : id;
+        b.obras[novo] = tem ? {...d, nome: (d.nome?.trim() || 'Obra sem nome') + ' (outra versão)'} : d;
+        if (id === comum.atual) b.atual = novo;
+      }
+      b.lixeira = {...comum.lixeira, ...b.lixeira};
+      localStorage.setItem(g, JSON.stringify(b));
+      if (s.conta && !localStorage.getItem(g + '-sinc')) localStorage.setItem(g + '-sinc', JSON.stringify(s));
+      localStorage.removeItem(CHAVE); localStorage.removeItem(CHAVE_SINC); // já estão na gaveta da conta
+    }
+    localStorage.setItem(CHAVE_CONTA, conta);
+  } catch { return false; }
+  if (antes === nova) return true;
+  gaveta = nova;
+  banco = lerBanco() || {versao: 1, atual: '', obras: {}};
+  if (!Object.keys(banco.obras).length) { banco.atual = novoId(); banco.obras[banco.atual] = EXEMPLO; }
+  const id = banco.obras[banco.atual] ? banco.atual : Object.keys(banco.obras)[0];
+  if (id === atual && marca(banco.obras[id]) === marca(estado())) salvar(); // mesma obra na tela: não atrapalha quem digita
+  else abrirObra(id, banco.obras[id]);
+  if (outra) $('msgObra').textContent = 'Você entrou com outra conta do Claude. Estas são as obras dela.';
+  return true;
+}
+async function ligarSinc() {
+  const [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
+  const conta = db && user ? await user.id() : null;
+  if (!conta) return; // sem conta: segue salvando só neste navegador
+  if (!abrirGaveta(conta)) return;
+  const s = lerSinc();
+  sinc.conta = conta;
+  if (s.conta === conta) { sinc.base = {...s.base, ...sinc.base}; sinc.apagar = new Set(s.apagar); }
+  sinc.col = db.collection('data/users/' + conta);
+  mostrarSinc(); escutar();
+}
+
+function iniciar() {
+  limparPagamento();
+  try { abrirAba(sessionStorage.getItem('calculadora-alvenaria-aba')); } catch {}
+  gavetaInicial();
+  banco = lerBanco() || lerBanco(CHAVE_V2) || banco; // a versão sem grupos fica intacta na chave antiga
+  if (!Object.keys(banco.obras).length) { // primeira vez, ou dados da versão de uma obra só
+    let d = null;
+    try { d = JSON.parse(localStorage.getItem(CHAVE_ANTIGA)); } catch {}
+    banco.atual = novoId();
+    banco.obras[banco.atual] = normalizar(d) ? {nome: 'Obra 1', ...d} : EXEMPLO;
+  }
+  atual = banco.obras[banco.atual] ? banco.atual : Object.keys(banco.obras)[0];
+  mostrar(banco.obras[atual]);
+  mudou();
+}
+$('obra').onchange = () => { const id = $('obra').value; abrirObra(id, (lerBanco() || banco).obras[id]); };
+const vazias = () => ({paredes: [['', '2,8']], vaos: [], concreto: []});
+$('nova').onclick = () => { // mantém preços, equipe e traço; troca as medidas
+  const antes = estado(), d = comEquipe(antes); salvar();
+  abrirAba('orcamento');
+  novaObra({...d, real: null, medicao: null, proposta: {...d.proposta, propLocal: '', propPrazo: '', propObs: ''}, nome: 'Obra ' + (Object.keys(banco.obras).length + 1), cliente: '', grupoAtual: 0, grupos: d.grupos.slice(0, 1).map(g => ({...g, listas: vazias()}))});
+  $('msgObra').textContent = d === antes ? '' : 'Obra nova com os índices da sua equipe. Veja na aba Obra, em Real × previsto.';
+};
+$('duplicar').onclick = () => { const d = estado(); novaObra({...d, real: null, medicao: null, nome: (d.nome.trim() || 'Obra sem nome') + ' (cópia)'}); };
+$('excluir').onclick = () => {
+  if ($('excluir').textContent === 'Excluir') { $('excluir').textContent = 'Confirmar?'; return; }
+  salvar();
+  const obra = banco.obras[atual], nome = obra.nome.trim() || 'Obra sem nome', some = ehExemplo(marca(obra)); // o exemplo sem uso não vai para a lixeira
+  delete banco.obras[atual];
+  if (!some) porNaLixeira(atual, obra, Date.now());
+  sinc.sujas.delete(atual);
+  if (sinc.col) { sinc.apagar.add(atual); guardarSinc(atual); agendar(); }
+  gravar();
+  const id = Object.keys(banco.obras)[0];
+  if (id) abrirObra(id, banco.obras[id]);
+  else abrirObra(novoId(), EXEMPLO);
+  $('msgObra').textContent = some ? '' : `“${nome}” foi para a lixeira. Dá para recuperar por ${DIAS_LIXEIRA} dias.`;
+};
+$('excluir').onblur = () => $('excluir').textContent = 'Excluir';
+$('baixar').onclick = () => { salvar(); entregar('obras-alvenaria.json', new Blob([JSON.stringify(banco)], {type: 'application/json'})); };
+$('abrirCopia').onclick = () => $('arqCopia').click();
+$('arqCopia').onchange = async () => { // nunca sobrescreve: obra com o mesmo código e conteúdo diferente entra como outra
+  const f = $('arqCopia').files[0]; if (!f) return;
+  let novas = 0;
+  try {
+    const b = JSON.parse(await f.text());
+    salvar();
+    for (const [id, bruta] of Object.entries(b.obras)) {
+      const d = normalizar(bruta);
+      if (!d) continue;
+      const tem = banco.obras[id];
+      if (tem && JSON.stringify(normalizar(tem)) === JSON.stringify(d)) continue;
+      const novo = tem || !/^o\w+$/.test(id) ? novoId() : id;
+      banco.obras[novo] = tem ? {...d, nome: (d.nome || 'Obra') + ' (da cópia)'} : d; novas++;
+      if (sinc.col) sinc.sujas.add(novo);
+    }
+    gravar(); listarObras(); agendar(200);
+    $('msgObra').textContent = novas ? `${novas} ${novas > 1 ? 'obras adicionadas' : 'obra adicionada'}. Escolha na lista.` : 'Essa cópia não tem obra nova.';
+  } catch { $('msgObra').textContent = 'Esse arquivo não é uma cópia de obras desta calculadora.'; }
+  $('arqCopia').value = '';
+};
+
+// ---- Entrega de arquivos: no arquivo local usa o navegador; publicada no claude.ai, usa o recurso de download de lá ----
+const publicada = !!window.claude?.use;
+let downloads = null;
+async function entregar(nome, blob) {
+  try {
+    if (publicada) return void await downloads.save({filename: nome, data: blob});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  } catch { $('msgLista').textContent = $('msgObra').textContent = 'O arquivo não foi salvo.'; }
+}
+const carregar = src => new Promise((ok, erro) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = erro; document.head.append(s); });
+function pdfDaFolha() {
+  const doc = new window.jspdf.jsPDF(), L = 15, W = 180, limpa = t => t.replaceAll('−', '-').replaceAll('\u00a0', ' ').replaceAll('–', '-');
+  let y = 20;
+  const escreve = (t, tam, estilo = 'normal', x = L) => {
+    doc.setFont('helvetica', estilo).setFontSize(tam);
+    for (const l of doc.splitTextToSize(limpa(t), W - (x - L))) { if (y > 282) { doc.addPage(); y = 20; } doc.text(l, x, y); y += tam * .45; }
+  };
+  for (const e of $('folha').children) {
+    if (e.tagName === 'H1') { escreve(e.textContent, 18, 'bold'); y += 2; }
+    else if (e.tagName === 'H2') { y += 5; escreve(e.textContent, 13, 'bold'); y += 1; }
+    else if (e.tagName === 'P') { escreve(e.textContent, 10.5); y += 1; }
+    else if (e.tagName === 'TABLE') {
+      const [cab, ...corpo] = [...e.rows].map(r => [...r.cells].map(c => limpa(c.textContent)));
+      doc.autoTable({startY: y + 1, margin: L, theme: 'grid', head: [cab], body: corpo, headStyles: {fillColor: [36, 87, 64]},
+        styles: {fontSize: 10}, columnStyles: {1: {halign: 'right'}, 2: {halign: 'right'}, 3: {halign: 'right'}}});
+      y = doc.lastAutoTable.finalY + 7;
+    } else if (e.tagName === 'DIV') { // assinaturas, lado a lado e sempre na mesma página
+      if (y > 255) { doc.addPage(); y = 20; }
+      y += 22; doc.setFont('helvetica', 'normal').setFontSize(10);
+      [...e.children].forEach((s, i) => { const x = L + i * 95; doc.line(x, y, x + 85, y); doc.text(doc.splitTextToSize(limpa(s.textContent), 85), x + 42.5, y + 5, {align: 'center'}); });
+      y += 14;
+    } else [...e.children].forEach((li, i) => {
+      if (y > 274) { doc.addPage(); y = 20; }
+      escreve(`${i + 1}. ${li.firstChild.textContent}`, 9.5, 'bold'); escreve(li.lastChild.textContent, 9.5, 'normal', L + 5); y += .8;
+    });
+  }
+  return doc.output('blob');
+}
+function salvarPdf(sufixo = '') {
+  if (!window.jspdf?.jsPDF?.API?.autoTable) return print();
+  const nome = semAcento($('obraNome').value).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'alvenaria';
+  entregar(nome + sufixo + '.pdf', pdfDaFolha());
+  return true;
+}
+$('pdf').onclick = () => salvarPdf();
+$('copiar').onclick = async () => {
+  try { await navigator.clipboard.writeText(textoLista); $('msgLista').textContent = 'Lista copiada.'; }
+  catch { $('msgLista').textContent = 'O navegador não deixou copiar. Use o botão do WhatsApp.'; }
+};
+carregar('jspdf.umd.min.js').then(() => carregar('jspdf.plugin.autotable.min.js')).catch(() => {});
+if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
+navigator.storage?.persist?.().catch(() => {}); // pede ao aparelho para não apagar as obras quando faltar espaço
+if (publicada) {
+  $('pdf').hidden = $('baixar').hidden = $('propPdf').hidden = true;
+  window.claude.use('downloads').then(async d => {
+    if (!d) return; // visitante de fora: sem download, ficam WhatsApp e copiar
+    downloads = d; $('baixar').hidden = false;
+    await carregar('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+    await carregar('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js');
+    $('pdf').hidden = $('propPdf').hidden = false;
+    atualizar(); // mostra os botões de recibo
+  }).catch(() => {});
+}
+
+$('addParede').onclick = () => { parede('', '2,8'); mudou(); $('paredes').lastChild.firstChild.focus(); };
+$('addVao').onclick = () => { vao('', '', 1); mudou(); $('vaos').lastChild.firstChild.focus(); };
+$('addConcreto').onclick = () => { pilarViga('', '', 1); mudou(); $('concreto').lastChild.firstChild.focus(); };
+$('prod').addEventListener('input', () => prodBloco[$('bloco').value] = $('prod').value);
+$('bloco').addEventListener('change', () => { doBloco(); mudou(); });
+$('grupo').onchange = () => { lerGrupo(); abrirGrupo(Number($('grupo').value)); mudou(); };
+$('novoGrupo').onclick = () => { // começa com o bloco e o reboco do grupo aberto
+  lerGrupo();
+  grupos.push({nome: `Grupo ${grupos.length + 1}`, bloco: grupos[gi].bloco, reboco: grupos[gi].reboco, listas: vazias()});
+  abrirGrupo(grupos.length - 1); mudou(); $('grupoNome').focus(); $('grupoNome').select();
+};
+$('removerGrupo').onclick = () => {
+  if ($('removerGrupo').textContent === 'Remover grupo') { $('removerGrupo').textContent = 'Confirmar?'; return; }
+  grupos.splice(gi, 1); abrirGrupo(Math.max(0, gi - 1)); mudou();
+};
+$('removerGrupo').onblur = () => $('removerGrupo').textContent = 'Remover grupo';
+$('usarEquipe').onclick = () => { abrirObra(atual, comEquipe(estado())); $('msgEquipe').textContent = 'Índices aplicados a esta obra. O prazo e os custos já mudaram.'; };
+$('impArq').onchange = () => abrirArquivo($('impArq').files[0]);
+for (const id of ['impUn', 'impCamada', 'impDes', 'impAlt']) $(id).addEventListener('input', previa);
+$('impTrocar').onclick = () => aplicarImportacao(true);
+$('impSomar').onclick = () => aplicarImportacao(false);
+document.addEventListener('input', e => { if (!e.target.id.startsWith('imp') && !['obra', 'grupo', 'arqCopia'].includes(e.target.id)) mudou(); });
+iniciar();
+// Página publicada: uma versão nova recarrega a tela; sem armazenamento, devolve o que estava digitado.
+window.claude?.hot?.snapshot?.(() => ({id: atual, obra: estado(), base: sinc.base[atual]}));
+window.claude?.hot?.ready?.(x => {
+  const d = x?.obra || x;
+  if (guarda || !normalizar(d)) return;
+  if (x.id && x.id !== atual) { delete banco.obras[atual]; atual = x.id; if (x.base !== undefined) sinc.base[atual] ??= x.base; }
+  mostrar(d); mudou();
+});
+if (publicada) {
+  ligarSinc().catch(() => {});
+  addEventListener('online', () => agendar(200));
+  document.addEventListener('visibilitychange', () => agendar(document.hidden ? 0 : 200)); // ao trocar de aplicativo, envia já
+}
+</script>
+</body>
+</html>
