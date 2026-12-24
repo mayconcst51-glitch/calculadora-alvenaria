@@ -1,5 +1,5 @@
 /* Guarda a calculadora inteira no aparelho: depois da primeira abertura, funciona sem internet. */
-const V = 'alvenaria-2d1ebcaacb', F = ["./","index.html","jspdf.umd.min.js","jspdf.plugin.autotable.min.js","manifest.webmanifest","icon.svg","icon-192.png","icon-512.png"];
+const V = 'alvenaria-a66f9b9e59', F = ["./","index.html","jspdf.umd.min.js","jspdf.plugin.autotable.min.js","manifest.webmanifest","icon.svg","icon-192.png","icon-512.png"];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(F.map(u => new Request(u, {cache: 'reload'})))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('alvenaria-') && n !== V).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

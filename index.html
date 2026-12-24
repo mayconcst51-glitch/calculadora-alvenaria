@@ -84,8 +84,8 @@ dd{margin:0;white-space:nowrap;font-weight:600;text-align:right;font-variant-num
 @media(max-width:480px){#realizado table{font-size:13px}#realizado :is(th,td){padding-left:6px!important}#realizado tr>:first-child{padding-left:0!important}}
 [hidden]{display:none!important}
 #obras{margin-bottom:8px}
-#lembrete,#repetidas{border:1px solid #c98a4b;background:#fdf6ee;border-radius:8px;padding:12px;margin-top:12px}
-#lembrete p,#repetidas p{margin:0 0 8px}
+#lembrete,#repetidas,#precosVelhos{border:1px solid #c98a4b;background:#fdf6ee;border-radius:8px;padding:12px;margin-top:12px}
+#lembrete p,#repetidas p,#precosVelhos p{margin:0 0 8px}
 #repetidas fieldset{border:0;border-top:1px solid #e6d3bd;margin:0;padding:12px 0;min-width:0}
 #repetidas legend{font-weight:600;padding:0;overflow-wrap:anywhere;float:left;width:100%}
 #repetidas legend+*{clear:both}
@@ -311,6 +311,8 @@ input[type=file]{height:auto;padding:8px}
     <div><dt><span id="tPrazo">Prazo, em meias diárias</span><small id="dDias"></small></dt><dd id="mDias"></dd></div>
   </dl>
   <h3>Materiais e custo</h3>
+  <div id="precosVelhos" role="group" aria-label="Preços antigos" hidden><p id="textoVelhos"></p><button type="button" id="precosValem">Conferi, ainda valem</button></div>
+  <p class="nota msg" id="msgPrecos" role="status"></p>
   <div id="itensBlocos"></div>
   <div class="item"><div>Cimento<small id="qCimento"></small></div><input id="pCimento" inputmode="decimal" aria-label="Preço do saco de cimento, em reais" placeholder="R$/saco" value="45,00"><output id="cCimento"></output></div>
   <div class="item" id="itemCal"><div>Cal<small id="qCal"></small></div><input id="pCal" inputmode="decimal" aria-label="Preço do saco de cal de 20 kg, em reais" placeholder="R$/saco" value="14,80"><output id="cCal"></output></div>
@@ -322,7 +324,7 @@ input[type=file]{height:auto;padding:8px}
   <div class="sub" id="linhaBdi"><span id="tBdi">BDI</span><output id="cBdi"></output></div>
   <div class="total"><span id="tTotal">Total</span><output id="total"></output></div>
   <p class="nota dica" id="totalM2"></p>
-  <p class="nota">Toque no preço para usar o da sua loja. Os preços iniciais são do SINAPI 11/2026 para o Rio Grande do Norte. A areia não inclui transporte.</p>
+  <p class="nota">Toque no preço para usar o da sua loja. Os preços iniciais são do SINAPI 11/2026 para o Rio Grande do Norte. A areia não inclui transporte. A calculadora avisa quando um preço passa de 3 meses.</p>
   <p class="nota">Argamassa pelo consumo do SINAPI para cada bloco, com colher ou palheta. <span id="foraDaConta"></span></p>
 </section>
 </div>
@@ -802,6 +804,7 @@ function atualizar() {
   comparar(ok ? d : null, precos, diaria);
   avisarAba();
   montarMedicao(ok ? t : null, ds, c);
+  avisarPrecos(ok ? t : null);
   conferirProposta(ok ? t : null, ds, c);
   compararReal(ok ? t : null, c, chaves);
   listarGrupos();
@@ -1149,6 +1152,7 @@ function conferirProposta(t, ds, c) {
   else {
     if (Number.isNaN(dias)) avisos.push('Escreva a validade em dias, só com números.');
     if (!(numero($('bdi').value) > 0)) avisos.push('O BDI está em 0%: o preço da proposta é igual ao seu custo, sem lucro nem impostos.');
+    if (velhos.length) avisos.push('Há preços com mais de 3 meses. Confira na aba Orçamento.');
     if (!comMO()) avisos.push('A mão de obra não está incluída no preço.');
     if (!$('propEmpresa').value.trim()) avisos.push('Falta o nome da sua empresa ou o seu.');
     if (!$('obraCliente').value.trim()) avisos.push('Falta o nome do cliente, no começo da página.');
@@ -1729,12 +1733,12 @@ function normalizar(d) {
   if (!gs.length || !gs.every(g => listasOk(g?.listas))) return null;
   gs = gs.map(g => ({nome: String(g.nome ?? ''), bloco: Object.hasOwn(BLOCOS, g.bloco) ? g.bloco : 'ceramico',
     reboco: Object.hasOwn(FACES, g.reboco) ? g.reboco : 'sem', listas: g.listas}));
-  return {versao: 3, nome: d.nome ?? '', cliente: d.cliente ?? '', campos, grupos: gs, grupoAtual: gs[d.grupoAtual] ? d.grupoAtual : 0, precos: d.precos || {}, real: d.real && typeof d.real === 'object' ? d.real : null, medicao: normalizarMedicao(d.medicao), proposta: normalizarProposta(d.proposta)};
+  return {versao: 3, nome: d.nome ?? '', cliente: d.cliente ?? '', campos, grupos: gs, grupoAtual: gs[d.grupoAtual] ? d.grupoAtual : 0, precos: d.precos || {}, precosEm: normalizarDatas(d.precosEm), real: d.real && typeof d.real === 'object' ? d.real : null, medicao: normalizarMedicao(d.medicao), proposta: normalizarProposta(d.proposta)};
 }
 
 function estado() {
   lerGrupo();
-  const d = {versao: 3, nome: $('obraNome').value, cliente: $('obraCliente').value, campos: {}, grupos: structuredClone(grupos), grupoAtual: gi, precos: {}, real: lerReal(), medicao: normalizarMedicao(structuredClone(medicao)), proposta: lerProposta()};
+  const d = {versao: 3, nome: $('obraNome').value, cliente: $('obraCliente').value, campos: {}, grupos: structuredClone(grupos), grupoAtual: gi, precos: {}, precosEm: normalizarDatas(precosEm), real: lerReal(), medicao: normalizarMedicao(structuredClone(medicao)), proposta: lerProposta()};
   for (const id of SIMPLES) d.campos[id] = $(id).value;
   for (const [k, v] of Object.entries(precosAtuais())) if (v !== precosIniciais[k]) d.precos[k] = v;
   return d;
@@ -1749,6 +1753,7 @@ function mostrar(d) {
   const p = {...precosIniciais, ...d.precos};
   for (const k in BLOCOS) { precoBloco[k] = String(p[k]); prodBloco[k] = String(p['prod_' + k]); }
   for (const k in COM_PRECO) $(COM_PRECO[k]).value = p[k];
+  precosEm = {...d.precosEm}; $('msgPrecos').textContent = '';
   mostrarReal(d.real); $('msgEquipe').textContent = '';
   for (const k of PROPOSTA) $(k).value = d.proposta?.[k] ?? '';
   medicao = structuredClone(d.medicao) || {precos: {}, exec: {}, fechadas: []};
@@ -1796,6 +1801,7 @@ function resumoDaObra(bruta) {
   const etapas = contaMedicao(t, ds, conta.mo, m);
   if (etapas.some(x => x.menor || Number.isNaN(x.exec) || Number.isNaN(x.preco))) return r;
   r.agora = somaValor(etapas); r.falta = cent(etapas.reduce((s, x) => s + x.falta, 0));
+  if (r.falta > 0) r.velhos = precosAntigos(d.precos, d.precosEm, t, c.mo === 'sim').length;
   const feito = r.medido + r.agora, todo = feito + r.falta;
   r.pronto = todo > 0 ? r.falta > 0 ? Math.min(99, Math.floor(feito / todo * 100)) : 100 : NaN; // só chega a 100 quando não falta nada
   return r;
@@ -1816,7 +1822,8 @@ function listarResumo() {
   $('listaResumo').replaceChildren(...itens.map(x => {
     const li = document.createElement('li'), cab = document.createElement('div'), s = document.createElement('span'), sub = document.createElement('small'), b = document.createElement('button'), dl = document.createElement('dl');
     cab.className = 'cabeca'; s.textContent = x.nome + (x.cliente ? ' – ' + x.cliente : '');
-    sub.textContent = acabou(x) ? 'Concluída e paga' : Number.isFinite(x.pronto) ? `${x.pronto}% pronta` : Number.isFinite(x.preco) ? 'Confira a medição desta obra' : 'Dados incompletos'; s.append(sub);
+    sub.textContent = acabou(x) ? 'Concluída e paga' : Number.isFinite(x.pronto) ? `${x.pronto}% pronta` : Number.isFinite(x.preco) ? 'Confira a medição desta obra' : 'Dados incompletos';
+    if (x.velhos) sub.textContent += '. Preços com mais de 3 meses'; s.append(sub);
     b.type = 'button'; b.textContent = x.id === atual ? 'Aberta' : 'Abrir'; b.disabled = x.id === atual; b.setAttribute('aria-label', `${b.textContent}: ${x.nome}`);
     b.onclick = () => { const d = (lerBanco() || banco).obras[x.id]; if (!d) return listarObras(); abrirObra(x.id, d); $('msgObra').textContent = `“${x.nome}” está aberta.`; $('obra').focus({preventScroll: true}); $('obras').scrollIntoView(); };
     cab.append(s, b); li.append(cab);
@@ -1826,6 +1833,35 @@ function listarResumo() {
   }));
 }
 $('resumo').addEventListener('toggle', listarResumo);
+// Idade dos preços: cada preço vale desde a última vez que a pessoa mudou ou conferiu.
+const PRECO_TABELA = '2026-11-30', PRECO_SEM_DATA = '2026-12-24', DIAS_PRECO = 90; // mês da tabela SINAPI; preço próprio de antes deste aviso
+let precosEm = {}, velhos = [];
+const campoPreco = id => id.startsWith('pBloco_') ? id.slice(7) : Object.keys(COM_PRECO).find(k => COM_PRECO[k] === id && !k.startsWith('prod'));
+function normalizarDatas(o) {
+  const e = Object.entries(o && typeof o === 'object' ? o : {}).filter(([k, v]) => k in precosIniciais && dataBR(String(v)));
+  return e.length ? Object.fromEntries(e) : null;
+}
+function precosAntigos(precos, em, t, comMao) { // só os que entram nesta obra
+  const usados = [...Object.keys(t.blocos), 'cimento', ...(t.calKg > 0 ? ['cal'] : []), 'areia', ...Object.keys(t.extras).filter(k => t.extras[k] > 0).map(k => 'preco' + k), ...(comMao ? ['diaPed', 'diaServ'] : [])];
+  return usados.map(k => {
+    const base = precos[k] === undefined || String(precos[k]) === precosIniciais[k] ? PRECO_TABELA : PRECO_SEM_DATA, data = em?.[k] > base ? em[k] : base;
+    return {k, data, dias: Math.round((Date.parse(hojeISO()) - Date.parse(data)) / 864e5)};
+  }).filter(x => x.dias > DIAS_PRECO);
+}
+const nomePreco = k => ({cimento: 'cimento', cal: 'cal', areia: 'areia', diaPed: 'diária do pedreiro', diaServ: 'diária do servente'})[k] || (BLOCOS[k] ? nomeBloco(BLOCOS[k]).replace('Bloco', 'bloco') : (ITENS_VERGA[k.slice(5)].curto || ITENS_VERGA[k.slice(5)].nome).replace(/^./, c => c.toLowerCase()));
+function avisarPrecos(t) {
+  const acabou = medicao.fechadas.length && etapasNaTela.length && etapasNaTela.every(x => x.falta === 0); // obra executada: o preço já não importa
+  velhos = t && !acabou ? precosAntigos(precosAtuais(), precosEm, t, comMO()) : [];
+  $('precosVelhos').hidden = !velhos.length;
+  if (!velhos.length) return;
+  const meses = {};
+  for (const x of velhos) (meses[x.data.slice(0, 7)] ||= []).push(nomePreco(x.k));
+  $('textoVelhos').textContent = 'Preços com mais de 3 meses. ' + Object.keys(meses).sort().map(m => `De ${m.slice(5)}/${m.slice(0, 4)}: ${meses[m].join(', ')}.`).join(' ') + ' Troque os que mudaram. Se os outros continuam iguais, confirme.';
+}
+$('precosValem').onclick = () => {
+  for (const x of velhos) precosEm[x.k] = hojeISO();
+  mudou(); $('msgPrecos').textContent = `Preços confirmados em ${dataBR(hojeISO())}.`;
+};
 // Lixeira: a obra excluída fica guardada por 30 dias, com medições e pagamentos.
 const DIAS_LIXEIRA = 30, venceu = em => !(em > Date.now() - DIAS_LIXEIRA * 864e5);
 const lixeira = () => banco.lixeira ||= {};
@@ -1897,7 +1933,7 @@ function marca(bruta) {
   const cheios = o => Object.fromEntries(Object.entries(o || {}).filter(([, v]) => typeof v !== 'object' && String(v ?? '').trim()).map(([k, v]) => [k, String(v)]));
   const vaoCheio = l => [...l.slice(0, 3), l[3] === 'porta' || l[3] === 'janela' ? l[3] : tipoDoVao(ler({value: String(l[1] ?? '')}))];
   return JSON.stringify(ordenado({nome: d.nome, cliente: d.cliente, real: cheios(d.real), usados: cheios(d.real?.blocos),
-    medicao: d.medicao || undefined, proposta: d.proposta || undefined, // ausentes quando vazias, para a marca de obras antigas não mudar
+    medicao: d.medicao || undefined, proposta: d.proposta || undefined, precosEm: d.precosEm || undefined, // ausentes quando vazias, para a marca de obras antigas não mudar
     campos: Object.fromEntries(SIMPLES.map(id => [id, String(d.campos[id] ?? camposIniciais[id])])),
     precos: Object.fromEntries(Object.entries(d.precos).filter(([k, v]) => k in precosIniciais && String(v) !== precosIniciais[k])),
     grupos: d.grupos.map(g => ({...g, listas: {...g.listas, vaos: g.listas.vaos.map(vaoCheio)}}))}));
@@ -2318,7 +2354,11 @@ $('impArq').onchange = () => abrirArquivo($('impArq').files[0]);
 for (const id of ['impUn', 'impCamada', 'impDes', 'impAlt']) $(id).addEventListener('input', previa);
 $('impTrocar').onclick = () => aplicarImportacao(true);
 $('impSomar').onclick = () => aplicarImportacao(false);
-document.addEventListener('input', e => { if (!e.target.id.startsWith('imp') && !['obra', 'grupo', 'arqCopia'].includes(e.target.id) && e.target.type !== 'radio') mudou(); });
+document.addEventListener('input', e => { if (!e.target.id.startsWith('imp') && !['obra', 'grupo', 'arqCopia'].includes(e.target.id) && e.target.type !== 'radio') {
+  const k = campoPreco(e.target.id);
+  if (k) { precosEm[k] = hojeISO(); $('msgPrecos').textContent = ''; }
+  mudou();
+} });
 iniciar();
 // Página publicada: uma versão nova recarrega a tela; sem armazenamento, devolve o que estava digitado.
 window.claude?.hot?.snapshot?.(() => ({id: atual, obra: estado(), base: sinc.base[atual]}));
