@@ -92,6 +92,7 @@ dd{margin:0;white-space:nowrap;font-weight:600;text-align:right;font-variant-num
 #repetidas small{display:block;color:#525b50}
 #repetidas label{display:flex;align-items:center;gap:8px;min-height:44px;font-size:16px;color:inherit;margin:0}
 #repetidas input{width:20px;height:20px;min-height:0;margin:0;flex:none}
+#cerDesenho{display:block;width:100%;max-height:300px;margin:16px 0 0}
 #listaResumo{list-style:none;margin:12px 0 0;padding:0}
 #listaResumo li{border-top:1px solid #dfe3dc;padding:12px 0}
 #listaResumo .cabeca{display:flex;justify-content:space-between;align-items:center;gap:12px}
@@ -397,6 +398,33 @@ input[type=file]{height:auto;padding:8px}
   </table>
   <p id="difTotal"></p>
   <p class="nota">Custo com a mesma equipe e o mesmo reboco, sem pintura nem BDI. Para mudar o preço ou a produção de um bloco, selecione-o na aba Orçamento, em Dados, num grupo.</p>
+</section>
+<section id="ceramica">
+  <h2>Cerâmica na parede</h2>
+  <p class="nota dica">Veja quantas peças cabem em uma parede. É uma conta à parte: não entra no preço nem na lista de compras.</p>
+  <div class="quatro">
+    <div><label for="cerL">Largura da parede (m)</label><input id="cerL" inputmode="decimal" autocomplete="off"></div>
+    <div><label for="cerA">Altura a revestir (m)</label><input id="cerA" inputmode="decimal" autocomplete="off"></div>
+    <div><label for="cerW">Largura da peça (cm)</label><input id="cerW" inputmode="decimal" autocomplete="off" value="30"></div>
+    <div><label for="cerH">Altura da peça (cm)</label><input id="cerH" inputmode="decimal" autocomplete="off" value="60"></div>
+    <div><label for="cerJ">Rejunte (mm)</label><input id="cerJ" inputmode="decimal" autocomplete="off" value="3"></div>
+    <div><label for="cerVao">Portas e janelas (m²)</label><input id="cerVao" inputmode="decimal" autocomplete="off" placeholder="0"></div>
+    <div><label for="cerPerda">Sobra para quebras (%)</label><input id="cerPerda" inputmode="decimal" autocomplete="off" value="5"></div>
+    <div><label for="cerCaixa">Peças por caixa (opcional)</label><input id="cerCaixa" inputmode="numeric" autocomplete="off"></div>
+  </div>
+  <p class="nota msg" id="cerAviso" role="status"></p>
+  <div id="cerResultado">
+    <svg id="cerDesenho" role="img" aria-label="Desenho da parede com as peças"></svg>
+    <dl>
+      <div><dt>Peças inteiras<small id="cerGrade"></small></dt><dd id="cerInteiras"></dd></div>
+      <div><dt>Peças cortadas<small id="cerCorte"></small></dt><dd id="cerCortadas"></dd></div>
+      <div id="cerLinhaVao"><dt>Desconto de portas e janelas</dt><dd id="cerDesconto"></dd></div>
+      <div><dt>Peças na parede</dt><dd id="cerCabem"></dd></div>
+    </dl>
+    <div class="total"><span>Comprar</span><output id="cerComprar"></output></div>
+    <p class="nota dica" id="cerCompra"></p>
+  </div>
+  <p class="nota">Peças alinhadas, começando inteiras num canto e embaixo. Cada recorte conta como uma peça nova. Para girar a peça, troque a largura pela altura. Para várias paredes da mesma altura, some as larguras.</p>
 </section>
 </div>
 <div class="aba" role="tabpanel" id="aba-obra" aria-labelledby="tab-obra" hidden>
@@ -798,6 +826,7 @@ function mostrarPintura(g, usa) {
 }
 function atualizar() {
   lerGrupo();
+  mostrarCeramica();
   for (const id in LISTAS) linhas(id); // marca na tela os campos inválidos do grupo aberto
   const geral = {cal: campo($('cal')), traco: campo($('traco'), 1),
     junta: campo($('junta')), perda: campo($('perda')), perdaArg: campo($('perdaArg')),
@@ -917,6 +946,52 @@ function atualizar() {
   conferirProposta(ok ? t : null, ds, c);
   compararReal(ok ? t : null, c, chaves);
   listarGrupos();
+}
+// ---- Cerâmica na parede: conta à parte, só de quantidade ----
+const CAMPOS_CERAMICA = ['cerL', 'cerA', 'cerW', 'cerH', 'cerJ', 'cerVao', 'cerPerda', 'cerCaixa'];
+function contarCeramica({l, a, w, h, j, vao, perda, caixa}) { // tudo em metros; caixa 0 = não informada
+  const eixo = (vaoLivre, peca) => { // inteiras em sequência e a largura do recorte no fim; menos de 2 mm vira rejunte
+    const n = Math.floor((vaoLivre + j) / (peca + j) + 1e-9), resto = vaoLivre - n * (peca + j);
+    const corte = resto > .002 - 1e-9 ? resto : 0;
+    return {n, corte, total: n + (corte ? 1 : 0)};
+  };
+  const x = eixo(l, w), y = eixo(a, h), grade = x.total * y.total, inteiras = x.n * y.n;
+  const desconto = Math.min(grade, Math.floor(vao / ((w + j) * (h + j)) + 1e-9)), cabem = grade - desconto;
+  const comprar = Math.ceil(cabem * (1 + perda / 100) - 1e-9), caixas = caixa ? Math.ceil(comprar / caixa) : 0;
+  return {x, y, inteiras, cortadas: grade - inteiras, desconto, cabem, comprar, caixas, m2: comprar * w * h};
+}
+function mostrarCeramica() {
+  const vazio = id => !$(id).value.trim(), opc = (id, min) => vazio(id) ? ($(id).setAttribute('aria-invalid', 'false'), 0) : campo($(id), min);
+  const comeco = vazio('cerL') || vazio('cerA');
+  const d = {l: opc('cerL', .01), a: opc('cerA', .01), w: campo($('cerW'), 1) / 100, h: campo($('cerH'), 1) / 100, j: campo($('cerJ')) / 1000,
+    vao: opc('cerVao', 0), perda: campo($('cerPerda')), caixa: opc('cerCaixa', 1)};
+  const ruim = Object.values(d).some(Number.isNaN), grande = !ruim && !comeco && d.vao >= d.l * d.a;
+  $('cerAviso').textContent = ruim ? 'Preencha os campos marcados com um número válido.' : comeco ? 'Informe a largura e a altura da parede.' : grande ? 'As portas e janelas somam a parede inteira ou mais.' : '';
+  $('cerResultado').hidden = ruim || comeco || grande;
+  if ($('cerResultado').hidden) return;
+  const r = contarCeramica(d), pecas = n => `${fmt(n)} ${n === 1 ? 'peça' : 'peças'}`, cm = n => fmt(n * 100, 1) + ' cm';
+  $('cerInteiras').textContent = fmt(r.inteiras);
+  $('cerGrade').textContent = `${fmt(r.x.n)} na largura × ${fmt(r.y.n)} na altura`;
+  $('cerCortadas').textContent = fmt(r.cortadas);
+  $('cerCorte').textContent = [r.x.corte && `última coluna com ${cm(r.x.corte)}`, r.y.corte && `última fileira com ${cm(r.y.corte)}`].filter(Boolean).join('; ');
+  $('cerLinhaVao').hidden = !r.desconto; $('cerDesconto').textContent = '− ' + fmt(r.desconto);
+  $('cerCabem').textContent = pecas(r.cabem);
+  $('cerComprar').textContent = r.caixas ? plural(r.caixas, 'caixa') : pecas(r.comprar);
+  $('cerCompra').textContent = (r.caixas ? `${pecas(r.comprar)} com a sobra; as caixas fechadas têm ${fmt(r.caixas * d.caixa)}. ` : '') + `São ${fmt(r.m2)} m² de cerâmica${d.perda ? `, já com ${fmt(d.perda)}% de sobra` : ''}.`;
+  desenharCeramica(d, r);
+}
+function desenharCeramica({l, a, w, h, j}, r) {
+  const s = $('cerDesenho'), no = (tag, at) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in at) e.setAttribute(k, at[k]); return e; };
+  s.setAttribute('viewBox', `0 0 ${l} ${a}`);
+  s.style.display = r.x.total * r.y.total > 3000 ? 'none' : ''; // peça miúda demais para desenhar
+  if (s.style.display) return s.replaceChildren();
+  const traco = Math.max(j, l / 400, a / 400), pecas = [];
+  for (let x = 0; x < r.x.total; x++) for (let y = 0; y < r.y.total; y++) {
+    const cortada = x >= r.x.n || y >= r.y.n, px = x * (w + j), largura = x < r.x.n ? w : r.x.corte, altura = y < r.y.n ? h : r.y.corte;
+    pecas.push(no('rect', {x: px, y: a - y * (h + j) - altura, width: largura, height: altura, fill: cortada ? '#e9b872' : '#cfe0d5', stroke: '#245740', 'stroke-width': traco / 2}));
+  }
+  s.replaceChildren(...pecas);
+  s.setAttribute('aria-label', `Parede com ${r.inteiras} peças inteiras, em verde, e ${r.cortadas} cortadas, em laranja`);
 }
 // ---- Abas ----
 const ABAS = ['orcamento', 'compras', 'obra', 'cliente'];
@@ -1852,7 +1927,7 @@ function aplicarImportacao(trocar) {
 // ---- Obras salvas neste navegador ----
 // Preço ou produção igual ao inicial não é salvo, para que uma atualização da tabela SINAPI no arquivo continue valendo.
 const CHAVE_ANTIGA = 'calculadora-alvenaria', CHAVE_V2 = 'calculadora-alvenaria-obras', CHAVE = 'calculadora-alvenaria-grupos';
-const SIMPLES = ['junta', 'perda', 'perdaArg', 'cal', 'traco', 'lista', 'compA', 'compB', 'bdi', 'verga', 'transpasse', 'espInt', 'espExt', 'mo', 'pedreiros', 'serventes', ...CAMPOS_PINTURA];
+const SIMPLES = ['junta', 'perda', 'perdaArg', 'cal', 'traco', 'lista', 'compA', 'compB', 'bdi', 'verga', 'transpasse', 'espInt', 'espExt', 'mo', 'pedreiros', 'serventes', ...CAMPOS_PINTURA, ...CAMPOS_CERAMICA];
 const LISTAS = {paredes: parede, vaos: vao, concreto: pilarViga};
 const COM_PRECO = {cimento: 'pCimento', cal: 'pCal', areia: 'pAreia', diaPed: 'diaPed', diaServ: 'diaServ', diaPin: 'diaPin', prodInt: 'prodInt', prodExt: 'prodExt',
   ...Object.fromEntries(Object.keys(ITENS_VERGA).map(k => ['preco' + k, 'p' + k]))};
@@ -2084,7 +2159,7 @@ function marca(bruta) {
   const vaoCheio = l => [...l.slice(0, 3), l[3] === 'porta' || l[3] === 'janela' ? l[3] : tipoDoVao(ler({value: String(l[1] ?? '')}))];
   return JSON.stringify(ordenado({nome: d.nome, cliente: d.cliente, real: cheios(d.real), usados: cheios(d.real?.blocos),
     medicao: d.medicao || undefined, proposta: d.proposta || undefined, precosEm: d.precosEm || undefined, // ausentes quando vazias, para a marca de obras antigas não mudar
-    campos: Object.fromEntries(SIMPLES.map(id => [id, String(d.campos[id] ?? camposIniciais[id])]).filter(([id, v]) => !CAMPOS_PINTURA.includes(id) || v !== camposIniciais[id])),
+    campos: Object.fromEntries(SIMPLES.map(id => [id, String(d.campos[id] ?? camposIniciais[id])]).filter(([id, v]) => ![...CAMPOS_PINTURA, ...CAMPOS_CERAMICA].includes(id) || v !== camposIniciais[id])),
     precos: Object.fromEntries(Object.entries(d.precos).filter(([k, v]) => k in precosIniciais && String(v) !== precosIniciais[k])),
     grupos: d.grupos.map(g => ({...g, listas: {...g.listas, vaos: g.listas.vaos.map(vaoCheio)}}))}));
 }
@@ -2319,7 +2394,7 @@ const vazias = () => ({paredes: [['', '2,8']], vaos: [], concreto: []});
 $('nova').onclick = () => { // mantém preços, equipe e traço; troca as medidas
   const antes = estado(), d = comEquipe(antes); salvar();
   abrirAba('orcamento');
-  novaObra({...d, campos: {...d.campos, teto: ''}, real: null, medicao: null, proposta: {...d.proposta, propLocal: '', propPrazo: '', propObs: ''}, nome: 'Obra ' + (Object.keys(banco.obras).length + 1), cliente: '', grupoAtual: 0, grupos: d.grupos.slice(0, 1).map(g => ({...g, listas: vazias()}))});
+  novaObra({...d, campos: {...d.campos, teto: '', cerL: '', cerA: '', cerVao: ''}, real: null, medicao: null, proposta: {...d.proposta, propLocal: '', propPrazo: '', propObs: ''}, nome: 'Obra ' + (Object.keys(banco.obras).length + 1), cliente: '', grupoAtual: 0, grupos: d.grupos.slice(0, 1).map(g => ({...g, listas: vazias()}))});
   $('msgObra').textContent = d === antes ? '' : 'Obra nova com os índices da sua equipe. Veja na aba Obra, em Real × previsto.';
 };
 $('duplicar').onclick = () => { const d = estado(); novaObra({...d, real: null, medicao: null, nome: (d.nome.trim() || 'Obra sem nome') + ' (cópia)'}); };
