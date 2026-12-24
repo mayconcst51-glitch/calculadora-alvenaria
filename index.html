@@ -84,6 +84,14 @@ dd{margin:0;white-space:nowrap;font-weight:600;text-align:right;font-variant-num
 @media(max-width:480px){#realizado table{font-size:13px}#realizado :is(th,td){padding-left:6px!important}#realizado tr>:first-child{padding-left:0!important}}
 [hidden]{display:none!important}
 #obras{margin-bottom:8px}
+#lembrete,#repetidas{border:1px solid #c98a4b;background:#fdf6ee;border-radius:8px;padding:12px;margin-top:12px}
+#lembrete p,#repetidas p{margin:0 0 8px}
+#repetidas fieldset{border:0;border-top:1px solid #e6d3bd;margin:0;padding:12px 0;min-width:0}
+#repetidas legend{font-weight:600;padding:0;overflow-wrap:anywhere;float:left;width:100%}
+#repetidas legend+*{clear:both}
+#repetidas small{display:block;color:#525b50}
+#repetidas label{display:flex;align-items:center;gap:8px;min-height:44px;font-size:16px;color:inherit;margin:0}
+#repetidas input{width:20px;height:20px;min-height:0;margin:0;flex:none}
 #listaLixeira{list-style:none;margin:0;padding:0}
 #listaLixeira li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid #dfe3dc}
 #listaLixeira span{min-width:0;overflow-wrap:anywhere}
@@ -151,10 +159,13 @@ input[type=file]{height:auto;padding:8px}
     <div><label for="obraNome">Nome da obra</label><input id="obraNome" maxlength="80" autocomplete="off"></div>
     <div><label for="obraCliente">Cliente (opcional)</label><input id="obraCliente" maxlength="80" autocomplete="off"></div>
   </div>
-  <div class="botoes"><button type="button" id="nova">Nova</button><button type="button" id="duplicar">Duplicar</button><button type="button" id="excluir">Excluir</button><button type="button" id="baixar">Baixar cópia</button><button type="button" id="abrirCopia">Abrir cópia</button></div>
-  <input type="file" id="arqCopia" accept=".json,application/json" aria-label="Arquivo com a cópia das obras" hidden>
+  <div class="botoes"><button type="button" id="nova">Nova</button><button type="button" id="duplicar">Duplicar</button><button type="button" id="excluir">Excluir</button><button type="button" id="baixar">Baixar cópia</button><button type="button" id="enviarCopia">Enviar cópia</button><button type="button" id="abrirCopia">Abrir cópia</button></div>
+  <input type="file" id="arqCopia" accept=".json,.txt,application/json,text/plain" aria-label="Arquivo com a cópia das obras" hidden>
   <p class="nota msg" id="msgObra" role="status"></p>
   <p class="nota" id="salvo"></p>
+  <div id="lembrete" role="status" hidden><p id="textoLembrete"></p><button type="button" id="adiarCopia">Lembrar depois</button></div>
+  <div id="repetidas" role="group" aria-label="Obras repetidas" tabindex="-1" hidden><p id="textoRepetidas"></p><div id="listaRepetidas"></div>
+    <div class="botoes"><button type="button" id="usarRepetidas">Aplicar</button><button type="button" id="cancelarRepetidas">Cancelar</button></div></div>
   <details id="lixeira" hidden><summary id="tituloLixeira"></summary><ul id="listaLixeira"></ul></details>
 </section>
 <div id="abas" role="tablist" aria-label="Partes da calculadora">
@@ -1741,8 +1752,24 @@ function lerBanco(chave = gaveta) {
 }
 function gravar() {
   limparLixeira();
+  for (const id in quando()) if (!banco.obras[id] && !banco.lixeira?.[id]) delete banco.quando[id];
+  mostrarLembrete();
   try { localStorage.setItem(gaveta, JSON.stringify(banco)); guarda = true; } catch { guarda = false; }
   $('salvo').textContent = textoSinc() || (guarda ? 'As obras ficam salvas só neste aparelho e abrem sem internet. Baixe uma cópia para guardar ou levar a outro aparelho.' : 'Este navegador não permitiu salvar as obras.');
+}
+// Quando cada obra mudou (para dizer qual é a mais recente ao abrir uma cópia) e há quanto tempo falta uma cópia.
+const DIAS_COPIA = 7, DIAS_ADIAR = 3, quando = () => banco.quando ||= {};
+function anotarHora(antes, d) {
+  const m = marca(d);
+  if (m === marca(antes) || ehExemplo(m) && !quando()[atual]) return;
+  quando()[atual] = Date.now(); faltaCopia();
+}
+function faltaCopia() { const c = banco.copia ||= {}; if (!c.falta) { c.falta = true; c.desde = Date.now(); } }
+function mostrarLembrete() {
+  const c = banco.copia, dias = n => n * 864e5, agora = Date.now();
+  const mostra = !!c?.falta && agora - (c.em || c.desde) > dias(DIAS_COPIA) && agora - (c.adiada || 0) > dias(DIAS_ADIAR) && !$('baixar').hidden;
+  if (mostra) $('textoLembrete').textContent = (c.em ? `Você mudou obras depois da última cópia, de ${new Date(c.em).toLocaleDateString('pt-BR')}.` : 'Você ainda não guardou nenhuma cópia das obras deste aparelho.') + ' Baixe ou envie uma cópia, para não perder medições e pagamentos.';
+  $('lembrete').hidden = !mostra;
 }
 // Lixeira: a obra excluída fica guardada por 30 dias, com medições e pagamentos.
 const DIAS_LIXEIRA = 30, venceu = em => !(em > Date.now() - DIAS_LIXEIRA * 864e5);
@@ -1758,7 +1785,7 @@ function listarLixeira() {
   $('tituloLixeira').textContent = `Lixeira (${itens.length})`;
   $('listaLixeira').replaceChildren(...itens.map(([id, x]) => {
     const li = document.createElement('li'), s = document.createElement('span'), p = document.createElement('small'), b = document.createElement('button'), nome = x.obra.nome?.trim() || 'Obra sem nome';
-    s.textContent = nome + (x.obra.cliente?.trim() ? ' – ' + x.obra.cliente.trim() : ''); p.textContent = `Excluída em ${dia(x.em)}. Fica até ${dia(x.em + DIAS_LIXEIRA * 864e5)}.`; s.append(p);
+    s.textContent = nome + (x.obra.cliente?.trim() ? ' – ' + x.obra.cliente.trim() : ''); p.textContent = `${x.troca ? 'Substituída' : 'Excluída'} em ${dia(x.em)}. Fica até ${dia(x.em + DIAS_LIXEIRA * 864e5)}.`; s.append(p);
     b.type = 'button'; b.textContent = 'Recuperar'; b.setAttribute('aria-label', 'Recuperar ' + nome); b.onclick = () => recuperar(id);
     li.append(s, b); return li;
   }));
@@ -1776,7 +1803,8 @@ function recuperar(id) {
 }
 function salvar() {
   if (guarda) banco = lerBanco() || banco;
-  banco.obras[atual] = estado(); banco.atual = atual;
+  const d = estado(); anotarHora(banco.obras[atual], d);
+  banco.obras[atual] = d; banco.atual = atual;
   gravar(); listarObras(); anotarMudanca(atual);
 }
 function listarObras() {
@@ -1876,11 +1904,11 @@ function avaliar(id, doc, r) {
   if (local && mN === base) return void sinc.sujas.add(id);
   if (local && mL !== base && !exemploIntacto(id, mL)) {
     const outra = novoId(), nome = (local.nome.trim() || 'Obra sem nome') + ' (outra versão)';
-    banco.obras[outra] = {...local, nome}; sinc.sujas.add(outra);
+    banco.obras[outra] = {...local, nome}; quando()[outra] = quando()[id]; sinc.sujas.add(outra);
     r.avisos.push(`“${nova.nome}” mudou em dois aparelhos ao mesmo tempo. Guardei as duas; compare e exclua a que não serve.`);
     if (id === atual) { atual = outra; $('obraNome').value = nome; } // quem está digitando segue na sua versão
   } else if (id === atual) r.reabrir = true;
-  banco.obras[id] = nova; delete lixeira()[id]; sinc.sujas.delete(id); delete sinc.enviados[id]; porBase(id, mN);
+  banco.obras[id] = nova; if (doc.em) quando()[id] = doc.em; delete lixeira()[id]; sinc.sujas.delete(id); delete sinc.enviados[id]; porBase(id, mN);
 }
 function conciliar(docs, completo) { // docs: [id, dados]
   if (guarda) banco = lerBanco() || banco;
@@ -2000,7 +2028,7 @@ function abrirGaveta(conta) { // false: não deu para separar, então não sincr
         b.obras[novo] = tem ? {...d, nome: (d.nome?.trim() || 'Obra sem nome') + ' (outra versão)'} : d;
         if (id === comum.atual) b.atual = novo;
       }
-      b.lixeira = {...comum.lixeira, ...b.lixeira};
+      b.lixeira = {...comum.lixeira, ...b.lixeira}; b.quando = {...comum.quando, ...b.quando}; b.copia ||= comum.copia;
       localStorage.setItem(g, JSON.stringify(b));
       if (s.conta && !localStorage.getItem(g + '-sinc')) localStorage.setItem(g + '-sinc', JSON.stringify(s));
       localStorage.removeItem(CHAVE); localStorage.removeItem(CHAVE_SINC); // já estão na gaveta da conta
@@ -2041,6 +2069,7 @@ function iniciar() {
     banco.obras[banco.atual] = normalizar(d) ? {nome: 'Obra 1', ...d} : EXEMPLO;
   }
   atual = banco.obras[banco.atual] ? banco.atual : Object.keys(banco.obras)[0];
+  if (!banco.copia && Object.values(banco.obras).some(d => !ehExemplo(marca(d)))) { faltaCopia(); gravar(); } // obras de antes do lembrete
   mostrar(banco.obras[atual]);
   mudou();
 }
@@ -2068,27 +2097,83 @@ $('excluir').onclick = () => {
   $('msgObra').textContent = some ? '' : `“${nome}” foi para a lixeira. Dá para recuperar por ${DIAS_LIXEIRA} dias.`;
 };
 $('excluir').onblur = () => $('excluir').textContent = 'Excluir';
-$('baixar').onclick = () => { salvar(); entregar('obras-alvenaria.json', new Blob([JSON.stringify(banco)], {type: 'application/json'})); };
+// ---- Cópias de segurança ----
+const textoCopia = () => { salvar(); const {copia, ...b} = banco; return JSON.stringify(b); };
+const nomeCopia = fim => `obras-alvenaria-${hojeISO()}.${fim}`;
+function copiaFeita(texto) { if (guarda) banco = lerBanco() || banco; banco.copia = {em: Date.now()}; gravar(); $('msgObra').textContent = texto; }
+async function baixarCopia(aviso) {
+  if (await entregar(nomeCopia('json'), new Blob([textoCopia()], {type: 'application/json'}))) copiaFeita(aviso);
+}
+$('baixar').onclick = () => baixarCopia('Cópia baixada, com todas as obras.');
+$('enviarCopia').onclick = async () => { // vai como .txt porque os celulares não deixam compartilhar .json
+  const arq = new File([textoCopia()], nomeCopia('txt'), {type: 'text/plain'});
+  let pode = false; try { pode = !!navigator.canShare?.({files: [arq]}); } catch {}
+  if (pode) try { await navigator.share({files: [arq], title: 'Obras da calculadora de alvenaria'}); return copiaFeita('Cópia enviada. Para usar em outro aparelho, salve o arquivo lá e toque em Abrir cópia.'); }
+  catch (e) { if (e?.name === 'AbortError') return void ($('msgObra').textContent = 'O envio foi cancelado.'); }
+  await baixarCopia('Este navegador não envia arquivos direto. A cópia foi baixada: anexe no WhatsApp, no e-mail ou no Drive.');
+};
+$('adiarCopia').onclick = () => { if (guarda) banco = lerBanco() || banco; (banco.copia ||= {}).adiada = Date.now(); gravar(); };
 $('abrirCopia').onclick = () => $('arqCopia').click();
-$('arqCopia').onchange = async () => { // nunca sobrescreve: obra com o mesmo código e conteúdo diferente entra como outra
+let repetidas = [];
+function fecharRepetidas() { repetidas = []; $('repetidas').hidden = true; $('listaRepetidas').replaceChildren(); }
+$('arqCopia').onchange = async () => { // obra nova entra direto; a que já existe com outro conteúdo, a pessoa decide
   const f = $('arqCopia').files[0]; if (!f) return;
-  let novas = 0;
+  let novas = 0; fecharRepetidas();
   try {
     const b = JSON.parse(await f.text());
     salvar();
     for (const [id, bruta] of Object.entries(b.obras)) {
-      const d = normalizar(bruta);
-      if (!d) continue;
-      const tem = banco.obras[id];
-      if (tem && JSON.stringify(normalizar(tem)) === JSON.stringify(d)) continue;
-      const novo = tem || !/^o\w+$/.test(id) ? novoId() : id;
-      banco.obras[novo] = tem ? {...d, nome: (d.nome || 'Obra') + ' (da cópia)'} : d; novas++;
+      const d = normalizar(bruta), m = d ? marca(d) : '', em = Number(b.quando?.[id]) || 0;
+      if (!m || ehExemplo(m)) continue;
+      if (banco.obras[id]) { if (marca(banco.obras[id]) !== m) repetidas.push({id, d, em}); continue; }
+      if (Object.values(banco.obras).some(x => marca(x) === m)) continue; // já entrou antes, com outro código
+      const novo = lixeira()[id] || !/^o\w+$/.test(id) ? novoId() : id; // a da lixeira continua lá
+      banco.obras[novo] = d; if (em) quando()[novo] = em; novas++;
       if (sinc.col) sinc.sujas.add(novo);
     }
+    if (novas) faltaCopia();
     gravar(); listarObras(); agendar(200);
-    $('msgObra').textContent = novas ? `${novas} ${novas > 1 ? 'obras adicionadas' : 'obra adicionada'}. Escolha na lista.` : 'Essa cópia não tem obra nova.';
+    $('msgObra').textContent = novas ? `${novas} ${novas > 1 ? 'obras adicionadas' : 'obra adicionada'}. Escolha na lista.` : repetidas.length ? '' : 'Essa cópia não tem obra nova.';
+    if (repetidas.length) mostrarRepetidas();
   } catch { $('msgObra').textContent = 'Esse arquivo não é uma cópia de obras desta calculadora.'; }
   $('arqCopia').value = '';
+};
+function mostrarRepetidas() {
+  const hora = ms => ms ? new Date(ms).toLocaleString('pt-BR', {day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'}) : 'data não registrada';
+  $('textoRepetidas').textContent = repetidas.length > 1 ? `${repetidas.length} obras desta cópia já existem aqui, com diferenças. Escolha o que fazer com cada uma.` : 'Uma obra desta cópia já existe aqui, com diferenças. Escolha o que fazer.';
+  $('listaRepetidas').replaceChildren(...repetidas.map((r, i) => {
+    const aqui = quando()[r.id] || 0, nova = aqui && r.em && aqui !== r.em ? r.em > aqui ? 'copia' : 'aqui' : '', c = document.createElement('fieldset'), l = document.createElement('legend');
+    l.textContent = r.d.nome.trim() || 'Obra sem nome'; c.append(l);
+    for (const [v, texto, quem] of [['copia', 'Usar a da cópia', r.em], ['aqui', 'Manter a daqui', aqui], ['duas', 'Ficar com as duas']]) {
+      const rot = document.createElement('label'), e = document.createElement('input'), s = document.createElement('span');
+      e.type = 'radio'; e.name = 'rep' + i; e.value = v; e.checked = v === (nova || 'duas'); s.textContent = texto;
+      if (v !== 'duas') { const p = document.createElement('small'); p.textContent = 'Mudada em: ' + hora(quem) + (v === nova ? ' (mais recente)' : ''); s.append(p); }
+      rot.append(e, s); c.append(rot);
+    }
+    return c;
+  }));
+  $('repetidas').hidden = false; $('repetidas').focus();
+}
+$('cancelarRepetidas').onclick = () => { fecharRepetidas(); $('msgObra').textContent = 'Nada mudou nas obras repetidas.'; };
+$('usarRepetidas').onclick = () => {
+  const escolhas = repetidas.map((r, i) => ({...r, v: document.querySelector(`input[name=rep${i}]:checked`).value})), feitas = {copia: 0, aqui: 0, duas: 0};
+  salvar();
+  let abrir = false;
+  for (const {id, d, em, v} of escolhas) {
+    const local = banco.obras[id]; feitas[v]++;
+    if (v === 'aqui') continue;
+    const novo = v === 'copia' ? id : novoId();
+    if (v === 'copia' && local) lixeira()[novoId()] = {obra: {...local, nome: (local.nome?.trim() || 'Obra sem nome') + ' (versão anterior)'}, em: Date.now(), troca: true};
+    banco.obras[novo] = v === 'copia' ? d : {...d, nome: (d.nome.trim() || 'Obra sem nome') + ' (da cópia)'};
+    if (em) quando()[novo] = em; else delete quando()[novo];
+    if (sinc.col) sinc.sujas.add(novo);
+    if (novo === atual) abrir = true;
+    faltaCopia();
+  }
+  fecharRepetidas(); gravar();
+  if (abrir) abrirObra(atual, banco.obras[atual]); else listarObras();
+  agendar(200);
+  $('msgObra').textContent = [feitas.copia && `${feitas.copia} ${feitas.copia > 1 ? 'substituídas' : 'substituída'} (a versão anterior está na lixeira)`, feitas.duas && `${feitas.duas} com as duas versões`, feitas.aqui && `${feitas.aqui} sem mudança`].filter(Boolean).join(', ') + '.';
 };
 
 // ---- Entrega de arquivos: no arquivo local usa o navegador; publicada no claude.ai, usa o recurso de download de lá ----
@@ -2096,9 +2181,10 @@ const publicada = !!window.claude?.use;
 let downloads = null;
 async function entregar(nome, blob) {
   try {
-    if (publicada) return void await downloads.save({filename: nome, data: blob});
+    if (publicada) { await downloads.save({filename: nome, data: blob}); return true; }
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    return true;
   } catch { $('msgLista').textContent = $('msgObra').textContent = 'O arquivo não foi salvo.'; }
 }
 const carregar = src => new Promise((ok, erro) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = erro; document.head.append(s); });
@@ -2145,10 +2231,10 @@ carregar('jspdf.umd.min.js').then(() => carregar('jspdf.plugin.autotable.min.js'
 if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
 navigator.storage?.persist?.().catch(() => {}); // pede ao aparelho para não apagar as obras quando faltar espaço
 if (publicada) {
-  $('pdf').hidden = $('baixar').hidden = $('propPdf').hidden = true;
+  $('pdf').hidden = $('baixar').hidden = $('enviarCopia').hidden = $('propPdf').hidden = true;
   window.claude.use('downloads').then(async d => {
     if (!d) return; // visitante de fora: sem download, ficam WhatsApp e copiar
-    downloads = d; $('baixar').hidden = false;
+    downloads = d; $('baixar').hidden = $('enviarCopia').hidden = false; mostrarLembrete();
     await carregar('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
     await carregar('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js');
     $('pdf').hidden = $('propPdf').hidden = false;
@@ -2177,7 +2263,7 @@ $('impArq').onchange = () => abrirArquivo($('impArq').files[0]);
 for (const id of ['impUn', 'impCamada', 'impDes', 'impAlt']) $(id).addEventListener('input', previa);
 $('impTrocar').onclick = () => aplicarImportacao(true);
 $('impSomar').onclick = () => aplicarImportacao(false);
-document.addEventListener('input', e => { if (!e.target.id.startsWith('imp') && !['obra', 'grupo', 'arqCopia'].includes(e.target.id)) mudou(); });
+document.addEventListener('input', e => { if (!e.target.id.startsWith('imp') && !['obra', 'grupo', 'arqCopia'].includes(e.target.id) && e.target.type !== 'radio') mudou(); });
 iniciar();
 // Página publicada: uma versão nova recarrega a tela; sem armazenamento, devolve o que estava digitado.
 window.claude?.hot?.snapshot?.(() => ({id: atual, obra: estado(), base: sinc.base[atual]}));
