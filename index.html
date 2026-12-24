@@ -92,6 +92,14 @@ dd{margin:0;white-space:nowrap;font-weight:600;text-align:right;font-variant-num
 #repetidas small{display:block;color:#525b50}
 #repetidas label{display:flex;align-items:center;gap:8px;min-height:44px;font-size:16px;color:inherit;margin:0}
 #repetidas input{width:20px;height:20px;min-height:0;margin:0;flex:none}
+#listaResumo{list-style:none;margin:12px 0 0;padding:0}
+#listaResumo li{border-top:1px solid #dfe3dc;padding:12px 0}
+#listaResumo .cabeca{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#listaResumo .cabeca span{min-width:0;overflow-wrap:anywhere;font-weight:600}
+#listaResumo small{display:block;color:#525b50;font-weight:400}
+#listaResumo button{flex:none}
+#listaResumo progress{width:100%;height:8px;accent-color:#245740;margin:8px 0 0}
+@media(min-width:600px){#listaResumo dl{display:grid;grid-template-columns:1fr 1fr;column-gap:32px}}
 #listaLixeira{list-style:none;margin:0;padding:0}
 #listaLixeira li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid #dfe3dc}
 #listaLixeira span{min-width:0;overflow-wrap:anywhere}
@@ -166,6 +174,10 @@ input[type=file]{height:auto;padding:8px}
   <div id="lembrete" role="status" hidden><p id="textoLembrete"></p><button type="button" id="adiarCopia">Lembrar depois</button></div>
   <div id="repetidas" role="group" aria-label="Obras repetidas" tabindex="-1" hidden><p id="textoRepetidas"></p><div id="listaRepetidas"></div>
     <div class="botoes"><button type="button" id="usarRepetidas">Aplicar</button><button type="button" id="cancelarRepetidas">Cancelar</button></div></div>
+  <details id="resumo"><summary>Resumo de todas as obras</summary>
+    <p class="nota" id="resumoVazio">Nenhuma obra lançada ainda. O exemplo não entra no resumo.</p>
+    <dl id="resumoTotais"></dl><ul id="listaResumo"></ul>
+    <p class="nota" id="resumoNota">A parte pronta é calculada pelo valor da mão de obra das etapas, com o que você anotou na medição. O saldo da equipe conta só as medições fechadas.</p></details>
   <details id="lixeira" hidden><summary id="tituloLixeira"></summary><ul id="listaLixeira"></ul></details>
 </section>
 <div id="abas" role="tablist" aria-label="Partes da calculadora">
@@ -832,7 +844,7 @@ const qtdExtra = (k, n) => ITENS_VERGA[k].un === 'barra' ? plural(n, 'barra') : 
 const foraDaConta = temVerga => `Não inclui frete, ${temVerga ? '' : 'vergas, '}telas de amarração nem pintura.`;
 const comMO = () => $('mo').value === 'sim';
 const plural = (n, nome) => `${fmt(n)} ${nome}${n <= 1 ? '' : 's'}`;
-function custos(t, d, p, diaria) {
+function custos(t, d, p, diaria, comMao = comMO()) {
   const cent = n => Math.round(n * 100) / 100;
   const c = {blocos: {}, Cimento: cent(t.sacos * p.Cimento), Cal: t.calKg > 0 ? cent(t.sacosCal * p.Cal) : 0, Areia: cent(t.areia * p.Areia)};
   let soma = 0;
@@ -842,7 +854,7 @@ function custos(t, d, p, diaria) {
   c.materiais = cent(soma + c.Cimento + c.Cal + c.Areia);
   c.porDia = d.pedreiros * diaria.ped + d.serventes * diaria.serv;
   c.mo = cent(t.dias * c.porDia);
-  c.total = comMO() ? cent(c.materiais + c.mo) : c.materiais;
+  c.total = comMao ? cent(c.materiais + c.mo) : c.materiais;
   c.bdi = cent(c.total * d.bdi / 100);
   c.preco = cent(c.total + c.bdi);
   return c;
@@ -1208,15 +1220,15 @@ function etapasDaObra(t, ds, mo) {
   return lista;
 }
 // Junta o previsto, o que já foi medido e o que está digitado. Etapa medida que saiu do orçamento continua na lista.
-function contaMedicao(t, ds, mo) {
+function contaMedicao(t, ds, mo, medida = medicao) {
   const lista = etapasDaObra(t, ds, mo);
-  for (const i of medicao.fechadas.flatMap(x => x.itens)) {
+  for (const i of medida.fechadas.flatMap(x => x.itens)) {
     let x = lista.find(y => y.k === i.k);
     if (!x) lista.push(x = {k: i.k, nome: i.nome, un: i.un, qtd: 0, sugerido: i.preco, fora: true});
     x.antes = cent((x.antes || 0) + i.qtd);
   }
   for (const x of lista) {
-    const p = medicao.precos[x.k], q = medicao.exec[x.k];
+    const p = medida.precos[x.k], q = medida.exec[x.k];
     x.antes ||= 0;
     x.preco = p?.trim() ? numero(p) : x.sugerido;
     x.exec = q?.trim() ? numero(q) : x.antes;
@@ -1278,11 +1290,11 @@ function montarMedicao(t, ds, c) {
   }).reverse());
 }
 // Tudo o que a equipe recebeu abate as medições na ordem em que foram fechadas.
-function contaPagamentos() {
-  const pagos = medicao.pagos || [], medido = somaValor(medicao.fechadas.flatMap(x => x.itens));
+function contaPagamentos(medida = medicao) {
+  const pagos = medida.pagos || [], medido = somaValor(medida.fechadas.flatMap(x => x.itens));
   const vales = somaValor(pagos.filter(x => x.tipo === 'vale')), pagamentos = somaValor(pagos.filter(x => x.tipo !== 'vale'));
   let resta = cent(vales + pagamentos);
-  const falta = medicao.fechadas.map(m => { const v = somaValor(m.itens), usa = Math.min(v, resta); resta = cent(resta - usa); return cent(v - usa); });
+  const falta = medida.fechadas.map(m => { const v = somaValor(m.itens), usa = Math.min(v, resta); resta = cent(resta - usa); return cent(v - usa); });
   return {medido, vales, pagamentos, recebido: cent(vales + pagamentos), saldo: cent(medido - vales - pagamentos), falta};
 }
 const hojeISO = () => { const h = new Date(), dois = n => String(n).padStart(2, '0'); return `${h.getFullYear()}-${dois(h.getMonth() + 1)}-${dois(h.getDate())}`; };
@@ -1771,6 +1783,49 @@ function mostrarLembrete() {
   if (mostra) $('textoLembrete').textContent = (c.em ? `Você mudou obras depois da última cópia, de ${new Date(c.em).toLocaleDateString('pt-BR')}.` : 'Você ainda não guardou nenhuma cópia das obras deste aparelho.') + ' Baixe ou envie uma cópia, para não perder medições e pagamentos.';
   $('lembrete').hidden = !mostra;
 }
+// Resumo: refaz a conta de cada obra salva com as mesmas funções da tela.
+function resumoDaObra(bruta) {
+  const d = normalizar(bruta), m = d.medicao || {precos: {}, exec: {}, fechadas: []}, r = {nome: d.nome.trim() || 'Obra sem nome', cliente: d.cliente.trim(), preco: NaN, falta: NaN, agora: NaN, pronto: NaN};
+  const pg = contaPagamentos(m); r.saldo = pg.saldo; r.medido = pg.medido;
+  const ds = dadosDaObra(d), t = ds && totais(ds);
+  if (!t || !(t.liquida > 0) || t.rs.some(x => x.desconto + x.estrutura > x.bruta)) return r;
+  const p = {...precosIniciais, ...d.precos}, c = {...camposIniciais, ...d.campos}, n = k => numero(p[k]);
+  const precos = {Cimento: n('cimento'), Cal: n('cal'), Areia: n('areia'), extras: Object.fromEntries(Object.keys(ITENS_VERGA).map(k => [k, n('preco' + k)])), blocos: Object.fromEntries(Object.keys(t.blocos).map(k => [k, n(k)]))};
+  const conta = custos(t, {...ds[0], bdi: numero(c.bdi)}, precos, {ped: n('diaPed'), serv: n('diaServ')}, c.mo === 'sim');
+  r.preco = conta.preco;
+  const etapas = contaMedicao(t, ds, conta.mo, m);
+  if (etapas.some(x => x.menor || Number.isNaN(x.exec) || Number.isNaN(x.preco))) return r;
+  r.agora = somaValor(etapas); r.falta = cent(etapas.reduce((s, x) => s + x.falta, 0));
+  const feito = r.medido + r.agora, todo = feito + r.falta;
+  r.pronto = todo > 0 ? r.falta > 0 ? Math.min(99, Math.floor(feito / todo * 100)) : 100 : NaN; // só chega a 100 quando não falta nada
+  return r;
+}
+function listarResumo() {
+  if (!$('resumo').open) return;
+  const itens = Object.entries({...banco.obras, [atual]: estado()}).filter(([, d]) => normalizar(d) && !ehExemplo(marca(d))).map(([id, d]) => ({id, ...resumoDaObra(d)}));
+  const acabou = x => x.pronto === 100 && !x.agora && !x.saldo;
+  itens.sort((a, b) => acabou(a) - acabou(b) || (quando()[b.id] || 0) - (quando()[a.id] || 0));
+  const dinheiro = n => Number.isFinite(n) ? reais(n) : '–', soma = f => cent(itens.reduce((s, x) => s + (f(x) || 0), 0));
+  const linha = ([nome, valor]) => { const l = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = nome; dd.textContent = valor; l.append(dt, dd); return l; };
+  $('resumoVazio').hidden = !!itens.length; $('resumoTotais').hidden = $('resumoNota').hidden = !itens.length;
+  const prontas = itens.filter(acabou).length, semPreco = itens.filter(x => !Number.isFinite(x.preco) || !Number.isFinite(x.falta)).length, adiantado = soma(x => Math.max(0, -x.saldo)), aMedir = soma(x => x.agora);
+  $('resumoTotais').replaceChildren(...[['Obras', fmt(itens.length) + (prontas ? ` (${prontas} ${prontas > 1 ? 'concluídas' : 'concluída'})` : '')], ['Preço somado', reais(soma(x => x.preco))],
+    ['Mão de obra que falta executar', reais(soma(x => x.falta))], ...(aMedir ? [['Pronto e ainda não fechado em medição', reais(aMedir)]] : []),
+    ['Saldo a pagar às equipes', reais(soma(x => Math.max(0, x.saldo)))], ...(adiantado ? [['Adiantado, a descontar', reais(adiantado)]] : []),
+    ...(semPreco ? [['Com dados incompletos, fora da soma', fmt(semPreco)]] : [])].map(linha));
+  $('listaResumo').replaceChildren(...itens.map(x => {
+    const li = document.createElement('li'), cab = document.createElement('div'), s = document.createElement('span'), sub = document.createElement('small'), b = document.createElement('button'), dl = document.createElement('dl');
+    cab.className = 'cabeca'; s.textContent = x.nome + (x.cliente ? ' – ' + x.cliente : '');
+    sub.textContent = acabou(x) ? 'Concluída e paga' : Number.isFinite(x.pronto) ? `${x.pronto}% pronta` : Number.isFinite(x.preco) ? 'Confira a medição desta obra' : 'Dados incompletos'; s.append(sub);
+    b.type = 'button'; b.textContent = x.id === atual ? 'Aberta' : 'Abrir'; b.disabled = x.id === atual; b.setAttribute('aria-label', `${b.textContent}: ${x.nome}`);
+    b.onclick = () => { const d = (lerBanco() || banco).obras[x.id]; if (!d) return listarObras(); abrirObra(x.id, d); $('msgObra').textContent = `“${x.nome}” está aberta.`; $('obra').focus({preventScroll: true}); $('obras').scrollIntoView(); };
+    cab.append(s, b); li.append(cab);
+    if (Number.isFinite(x.pronto)) { const g = document.createElement('progress'); g.max = 100; g.value = x.pronto; g.setAttribute('aria-label', `Parte pronta de ${x.nome}`); li.append(g); }
+    dl.append(...[['Preço', dinheiro(x.preco)], ['Falta executar (mão de obra)', dinheiro(x.falta)], ...(x.agora > 0 ? [['Pronto, falta fechar medição', reais(x.agora)]] : []), [x.saldo < 0 ? 'Adiantado, a descontar' : 'Saldo a pagar à equipe', reais(Math.abs(x.saldo))]].map(linha));
+    li.append(dl); return li;
+  }));
+}
+$('resumo').addEventListener('toggle', listarResumo);
 // Lixeira: a obra excluída fica guardada por 30 dias, com medições e pagamentos.
 const DIAS_LIXEIRA = 30, venceu = em => !(em > Date.now() - DIAS_LIXEIRA * 864e5);
 const lixeira = () => banco.lixeira ||= {};
@@ -1811,7 +1866,7 @@ function listarObras() {
   $('obra').replaceChildren(...Object.entries(banco.obras).map(([id, d]) =>
     new Option((d?.nome?.trim() || 'Obra sem nome') + (d?.cliente?.trim() ? ' – ' + d.cliente.trim() : ''), id)));
   $('obra').value = atual;
-  listarLixeira();
+  listarResumo(); listarLixeira();
 }
 function abrirObra(id, d) { limparPagamento(); atual = id; mostrar(d); $('excluir').textContent = 'Excluir'; mudou(); }
 function novaObra(d) { salvar(); abrirObra(novoId(), d); $('obraNome').focus(); $('obraNome').select(); }
