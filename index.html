@@ -273,6 +273,36 @@ input[type=file]{height:auto;padding:8px}
     <div><label for="prodExt">Produção externa (m²/dia por pedreiro)</label><input id="prodExt" inputmode="decimal"></div>
   </div>
   <p class="nota" id="dicaReboco">Chapisco 1:3 e reboco 1:2:8, com consumo do SINAPI. A área inclui pilares e vigas. No chapisco, use areia grossa; ela está somada à areia da lista.</p>
+  <h3><label for="pintura" class="rotulo">Pintura</label></h3>
+  <select id="pintura">
+    <option value="sem">Sem pintura</option>
+    <option value="i">Só por dentro</option>
+    <option value="e">Só por fora</option>
+    <option value="ie">Por dentro e por fora</option>
+  </select>
+  <p class="nota msg" id="avisoPintura" role="status"></p>
+  <div id="campoPintura">
+    <div class="par" id="campoPinInt">
+      <div><label for="tintaInt">Tinta de dentro</label><select id="tintaInt"><option value="Eco">Econômica</option><option value="Std" selected>Standard</option><option value="Pre">Premium</option></select></div>
+      <div><label for="massaInt">Massa corrida</label><select id="massaInt"><option value="0">Sem massa</option><option value="1">Uma demão</option><option value="2" selected>Duas demãos</option></select></div>
+      <div><label for="teto">Teto a pintar (m²)</label><input id="teto" inputmode="decimal" placeholder="0"></div>
+      <div><label for="pinProdInt">Parede de dentro: m²/dia por pintor</label><input id="pinProdInt" inputmode="decimal"></div>
+      <div id="campoProdTeto"><label for="pinProdTeto">Teto: m²/dia por pintor</label><input id="pinProdTeto" inputmode="decimal"></div>
+    </div>
+    <div class="par" id="campoPinExt">
+      <div><label for="massaExt">Massa acrílica por fora</label><select id="massaExt"><option value="0" selected>Sem massa</option><option value="1">Uma demão</option><option value="2">Duas demãos</option></select></div>
+      <div><label for="pinProdExt">Parede de fora: m²/dia por pintor</label><input id="pinProdExt" inputmode="decimal"></div>
+    </div>
+    <div class="par">
+      <div><label for="demaos">Demãos de tinta</label><select id="demaos"><option value="2" selected>Duas</option><option value="3">Três</option></select></div>
+      <div><label for="perdaPin">Sobra extra (%)</label><input id="perdaPin" inputmode="decimal" value="0"></div>
+      <div><label for="pintores">Pintores</label><input id="pintores" inputmode="numeric" value="1"></div>
+      <div><label for="diaPin">Diária do pintor (R$)</label><input id="diaPin" inputmode="decimal" value="273,60"></div>
+    </div>
+    <p class="nota">Vale para a obra toda e pinta os lados com reboco, já sem portas e janelas. Inclui uma demão de selador e lixa. Por fora, a tinta é premium. O teto leva a mesma tinta e massa de dentro.</p>
+    <p class="nota">O consumo do SINAPI já conta as duas demãos e uma camada de retoque: use a sobra extra só se quiser guardar tinta. A produção vazia usa a do SINAPI, com selador, massa e tinta juntos. O servente entra na proporção do SINAPI.</p>
+    <p class="nota">Reboco novo precisa curar cerca de 28 dias antes da pintura. Essa espera não entra no prazo.</p>
+  </div>
   <h3><label for="mo" class="rotulo">Mão de obra</label></h3>
   <select id="mo"><option value="sim">Incluir no total</option><option value="nao">Não incluir no total</option></select>
   <div class="par">
@@ -301,6 +331,7 @@ input[type=file]{height:auto;padding:8px}
     <div id="linhaContra"><dt>Contravergas</dt><dd id="rContra"></dd></div>
     <div id="linhaReboco"><dt>Área de chapisco e reboco</dt><dd id="rReboco"></dd></div>
     <div id="linhaArgReb"><dt>Argamassa de chapisco e reboco</dt><dd id="rArgReb"></dd></div>
+    <div id="linhaPintura"><dt>Área de pintura<small id="dPintura"></small></dt><dd id="rPintura"></dd></div>
   </dl>
   <div id="resumoGrupos"><h3>Alvenaria por grupo</h3><dl id="linhasGrupos"></dl></div>
   <h3 id="tituloProducao">Produção da equipe</h3>
@@ -319,12 +350,13 @@ input[type=file]{height:auto;padding:8px}
   <div class="item"><div>Areia média<small id="qAreia"></small></div><input id="pAreia" inputmode="decimal" aria-label="Preço do metro cúbico de areia, em reais" placeholder="R$/m³" value="150,00"><output id="cAreia"></output></div>
   <div id="itensVerga"></div>
   <div class="sub"><span>Materiais</span><output id="cMateriais"></output></div>
-  <div class="sub" id="linhaMO"><span>Mão de obra</span><output id="cMO"></output></div>
+  <div class="sub" id="linhaMO"><span id="tMO">Mão de obra</span><output id="cMO"></output></div>
+  <div class="sub" id="linhaMOPint"><span>Mão de obra da pintura</span><output id="cMOPint"></output></div>
   <div class="sub" id="linhaCusto"><span>Custo total</span><output id="cCusto"></output></div>
   <div class="sub" id="linhaBdi"><span id="tBdi">BDI</span><output id="cBdi"></output></div>
   <div class="total"><span id="tTotal">Total</span><output id="total"></output></div>
   <p class="nota dica" id="totalM2"></p>
-  <p class="nota">Toque no preço para usar o da sua loja. Os preços iniciais são do SINAPI 11/2026 para o Rio Grande do Norte. A areia não inclui transporte. A calculadora avisa quando um preço passa de 3 meses.</p>
+  <p class="nota">Toque no preço para usar o da sua loja. Os preços iniciais são do SINAPI 11/2026 para o Rio Grande do Norte. A areia não inclui transporte. A tinta e o selador têm preço por litro: divida o da lata por 18 e o do galão por 3,6. A calculadora avisa quando um preço passa de 3 meses.</p>
   <p class="nota">Argamassa pelo consumo do SINAPI para cada bloco, com colher ou palheta. <span id="foraDaConta"></span></p>
 </section>
 </div>
@@ -364,7 +396,7 @@ input[type=file]{height:auto;padding:8px}
     <tbody id="linhasComp"></tbody>
   </table>
   <p id="difTotal"></p>
-  <p class="nota">Custo com a mesma equipe e o mesmo reboco, sem BDI. Para mudar o preço ou a produção de um bloco, selecione-o na aba Orçamento, em Dados, num grupo.</p>
+  <p class="nota">Custo com a mesma equipe e o mesmo reboco, sem pintura nem BDI. Para mudar o preço ou a produção de um bloco, selecione-o na aba Orçamento, em Dados, num grupo.</p>
 </section>
 </div>
 <div class="aba" role="tabpanel" id="aba-obra" aria-labelledby="tab-obra" hidden>
@@ -420,7 +452,7 @@ input[type=file]{height:auto;padding:8px}
     <div><label for="realCimento">Sacos de cimento usados</label><input id="realCimento" inputmode="decimal"></div>
     <div><label for="realAreia">Areia usada (m³)</label><input id="realAreia" inputmode="decimal"></div>
   </div>
-  <p class="nota">Usado é o comprado menos o que sobrou. Dias são os da equipe inteira trabalhando; meio dia é 0,5. Saco aberto também pode ser fração, como 12,5.</p>
+  <p class="nota">Usado é o comprado menos o que sobrou. Dias são os da equipe inteira trabalhando; meio dia é 0,5. A pintura não entra nesta comparação. Saco aberto também pode ser fração, como 12,5.</p>
   <table id="tabReal">
     <thead><tr><th scope="col">Esta obra</th><th scope="col">Previsto</th><th scope="col">Real</th><th scope="col">Dif.</th></tr></thead>
     <tbody id="linhasReal"></tbody>
@@ -512,12 +544,44 @@ const ITENS_VERGA = {
   Tabua: {nome: 'Tábua 2,5 × 30 cm', un: 'm', preco: '31,97'},
   Sarrafo: {nome: 'Sarrafo 2,5 × 7,5 cm', un: 'm', preco: '4,92'},
   Espacador: {nome: 'Espaçador plástico, 2 cm', curto: 'Espaçador', un: 'un', preco: '0,30'},
-  Pontalete: {nome: 'Pontalete 7,5 × 7,5 cm', un: 'm', preco: '14,07'}
+  Pontalete: {nome: 'Pontalete 7,5 × 7,5 cm', un: 'm', preco: '14,07'},
+  // Pintura, SINAPI 11/2026, RN: insumos 6085, 43626, 43651, 3767, 35693, 35692 e 7356
+  Selador: {nome: 'Selador acrílico', un: 'L', preco: '6,84', pintura: true},
+  MassaCor: {nome: 'Massa corrida', un: 'kg', preco: '2,20', pintura: true},
+  MassaAcr: {nome: 'Massa acrílica', un: 'kg', preco: '3,95', pintura: true},
+  Lixa: {nome: 'Lixa para parede, nº 120', curto: 'Lixa nº 120', un: 'folha', preco: '0,74', pintura: true},
+  TintaEco: {nome: 'Tinta acrílica econômica, interna', un: 'L', preco: '13,25', pintura: true},
+  TintaStd: {nome: 'Tinta acrílica standard, interna', un: 'L', preco: '20,79', pintura: true},
+  TintaPre: {nome: 'Tinta acrílica premium, interna', un: 'L', preco: '31,76', pintura: true},
+  TintaExt: {nome: 'Tinta acrílica premium, externa', un: 'L', preco: '31,76', pintura: true}
 };
+// Pintura: cadernos técnicos SINAPI, por m² com os vãos descontados. Horas: [pintor, servente]. Massa e lixa: sem, uma e duas demãos.
+// 88485, 88495, 88497, 88489, 104641 e 104642 (parede); 88484, 88494, 88496, 88488 (teto); 88415, 96130, 96135, 95626 (fora, casas).
+const PINTURA = {
+  int: {selador: .1666, hSel: [.0666, .0222], massa: [0, .7288, 1.3389], lixa: [0, .0401, .0802], hMassa: [[0, 0], [.2459, .082], [.361, .1203]], hTinta: [.1631, .0544]},
+  teto: {selador: .1666, hSel: [.0927, .0309], massa: [0, .7288, 1.3389], lixa: [0, .0401, .0802], hMassa: [[0, 0], [.5054, .1685], [.7419, .2473]], hTinta: [.227, .0757]},
+  ext: {selador: .29472, hSel: [.0566, .0092], massa: [0, .755, 1.38709], lixa: [0, .0414, .08287], hMassa: [[0, 0], [.4322, .0706], [.6344, .1036]], hTinta: [.2866, .0468]}
+};
+const TINTA_M2 = {Eco: .2678, Std: .2367, Pre: .2285, Ext: .20615}; // L/m² em duas demãos, com a camada de retoque
+const GALAO = 3.6; // L; cinco galões são uma lata de 18 L
+const CAMPOS_PINTURA = ['pintura', 'tintaInt', 'massaInt', 'teto', 'massaExt', 'demaos', 'perdaPin', 'pintores', 'pinProdInt', 'pinProdTeto', 'pinProdExt'];
+// Lê os campos da pintura da tela ou de uma obra salva. Só valem os campos à vista; produção ou teto vazio vira 0.
+function dadosPintura(v, num) {
+  const p = {pintura: v('pintura'), teto: 0, pinProdInt: 0, pinProdTeto: 0, pinProdExt: 0, pintores: 1, perdaPin: 0};
+  if (p.pintura === 'sem') return p;
+  const opc = (id, min) => p[id] = num(id, min, true);
+  if (p.pintura !== 'e') {
+    p.tintaInt = v('tintaInt'); p.massaInt = Number(v('massaInt')); opc('teto', 0); opc('pinProdInt', .1);
+    if (p.teto > 0) opc('pinProdTeto', .1);
+  }
+  if (p.pintura !== 'i') { p.massaExt = Number(v('massaExt')); opc('pinProdExt', .1); }
+  p.demaos = Number(v('demaos')); p.perdaPin = num('perdaPin', 0); p.pintores = num('pintores', 1);
+  return p;
+}
 const FACES = {sem: {int: 0, ext: 0}, i: {int: 1, ext: 0}, ii: {int: 2, ext: 0}, ie: {int: 1, ext: 1}, e: {int: 0, ext: 1}};
 const HORAS_DIA = 8;
 
-function calcular({bloco, paredes, vaos, concreto, cal, traco, junta, perda, perdaArg, reboco, espInt, espExt, prod, prodInt, prodExt, pedreiros}) {
+function calcular({bloco, paredes, vaos, concreto, cal, traco, junta, perda, perdaArg, reboco, espInt, espExt, prod, prodInt, prodExt, pedreiros, pintura}) {
   const b = BLOCOS[bloco], j = junta / 100, f = 1 + perda / 100, fArg = 1 + perdaArg / 100;
   const bruta = paredes.reduce((s, [c, a]) => s + c * a, 0);
   const soma = itens => itens.reduce((s, [l, a, q]) => s + l * a * q, 0);
@@ -532,17 +596,19 @@ function calcular({bloco, paredes, vaos, concreto, cal, traco, junta, perda, per
   const chapisco = areaReboco * CHAPISCO.consumo * fArg;
   const massa = lado * (faces.int * REBOCO.int.arg(espInt) + faces.ext * REBOCO.ext.arg(espExt)) * fArg;
   const diasParede = liquida / prod / pedreiros, diasReboco = lado * (faces.int / prodInt + faces.ext / prodExt) / pedreiros;
-  return {bruta, desconto, estrutura, liquida, porM2, argamassa, areaReboco, chapisco, massa, diasParede, diasReboco,
+  const pinInt = pintura === 'i' || pintura === 'ie' ? lado * faces.int : 0, pinExt = pintura === 'e' || pintura === 'ie' ? lado * faces.ext : 0;
+  return {bruta, desconto, estrutura, liquida, porM2, pinInt, pinExt, argamassa, areaReboco, chapisco, massa, diasParede, diasReboco,
     assentCimento: assent.cimento, assentCal: assent.cal, assentAreia: assent.areia, blocosExato: liquida * porM2 * f};
 }
 // Soma os grupos e só então arredonda para o que se compra e se paga.
 function totais(ds) {
   const cima = x => Math.ceil(x - 1e-9), rs = ds.map(calcular), t = {rs, exato: {}, blocos: {}};
-  for (const k of ['bruta', 'desconto', 'estrutura', 'liquida', 'argamassa', 'areaReboco', 'chapisco', 'massa', 'diasParede', 'diasReboco', 'assentCimento', 'assentCal', 'assentAreia'])
+  for (const k of ['bruta', 'desconto', 'estrutura', 'liquida', 'argamassa', 'areaReboco', 'chapisco', 'massa', 'diasParede', 'diasReboco', 'pinInt', 'pinExt', 'assentCimento', 'assentCal', 'assentAreia'])
     t[k] = rs.reduce((s, r) => s + r[k], 0);
   ds.forEach((d, i) => t.exato[d.bloco] = (t.exato[d.bloco] || 0) + rs[i].blocosExato);
   for (const k in t.exato) t.blocos[k] = cima(t.exato[k]);
   somarVergas(t, ds);
+  somarPintura(t, ds[0]);
   t.cimentoKg = t.assentCimento + t.chapisco * CHAPISCO.cimento + t.massa * MASSA.cimento + t.concreto * CONCRETO.cimento;
   t.calKg = t.assentCal + t.massa * MASSA.cal;
   t.sacos = cima(t.cimentoKg / SACO_KG);
@@ -596,12 +662,38 @@ function somarVergas(t, ds) {
     Tabua: cima(forma * FORMA.tabua), Sarrafo: cima(forma * FORMA.sarrafo), Espacador: cima((metros.pre + metros.loco) * ESPACADOR_M), Pontalete: cima(pontalete)};
   if (t.concreto > 0 && !t.extras.Brita) t.extras.Brita = .01;
 }
+// Horas por m² com selador, massa e tinta. A produção digitada vale para o pintor, e o servente acompanha na mesma proporção.
+function horasPintura(lado, g) {
+  const c = PINTURA[lado], m = c.hMassa[(lado === 'ext' ? g.massaExt : g.massaInt) || 0], h = [0, 1].map(i => c.hSel[i] + m[i] + c.hTinta[i] * g.demaos / 2);
+  const prod = g[{int: 'pinProdInt', teto: 'pinProdTeto', ext: 'pinProdExt'}[lado]];
+  return prod ? [HORAS_DIA / prod, HORAS_DIA / prod * h[1] / h[0]] : h;
+}
+function somarPintura(t, g) {
+  const cima = x => Math.ceil(x - 1e-9), f = 1 + g.perdaPin / 100, area = {int: t.pinInt, teto: g.teto, ext: t.pinExt}, q = {selador: 0, lixa: 0, cor: 0, acr: 0, dentro: 0, fora: 0};
+  for (const [k, x] of Object.entries(ITENS_VERGA)) if (x.pintura) t.extras[k] = 0;
+  Object.assign(t, {pint: [], areaPintura: 0, diasPintExato: 0, diasPint: 0, servPint: 0, pintQtd: q});
+  let hPin = 0, hServ = 0;
+  for (const lado in area) {
+    const a = area[lado]; if (!(a > 0)) continue;
+    const c = PINTURA[lado], fora = lado === 'ext', dem = (fora ? g.massaExt : g.massaInt) || 0, h = horasPintura(lado, g);
+    q.selador += a * c.selador * f; q.lixa += a * c.lixa[dem] * f; q[fora ? 'acr' : 'cor'] += a * c.massa[dem] * f;
+    q[fora ? 'fora' : 'dentro'] += a * TINTA_M2[fora ? 'Ext' : g.tintaInt] * g.demaos / 2 * f;
+    hPin += a * h[0]; hServ += a * h[1]; t.areaPintura += a;
+    t.pint.push({lado, area: a, horas: h[0], dias: a * h[0] / HORAS_DIA / g.pintores});
+  }
+  if (!t.areaPintura) return;
+  const latas = x => Math.round(cima(x / GALAO) * GALAO * 10) / 10;
+  Object.assign(t.extras, {Selador: latas(q.selador), MassaCor: cima(q.cor), MassaAcr: cima(q.acr), Lixa: cima(q.lixa), TintaExt: latas(q.fora)});
+  if (q.dentro) t.extras['Tinta' + g.tintaInt] = latas(q.dentro);
+  t.servPint = hServ / hPin; t.diasPintExato = hPin / HORAS_DIA / g.pintores;
+  t.diasPint = cima(t.diasPintExato * 2) / 2; // paga em meias diárias, como a alvenaria
+}
 
 const $ = id => document.getElementById(id);
 $('itensVerga').append(...Object.entries(ITENS_VERGA).map(([k, x]) => {
   const el = (tag, id, texto = '') => { const e = document.createElement(tag); if (id) e.id = id + k; e.textContent = texto; return e; };
   const d = el('div', 'item'), n = el('div', '', x.curto || x.nome.replace(/ [\d].* cm$/, '')), i = el('input', 'p');
-  d.className = 'item'; n.append(el('small', 'q')); i.inputMode = 'decimal'; i.value = x.preco; i.placeholder = 'R$/' + x.un;
+  d.className = 'item'; n.append(el('small', 'q')); if (x.un === 'L' || x.un === 'kg') n.append(el('small', '', x.un === 'L' ? 'preço por litro' : 'preço por kg')); i.inputMode = 'decimal'; i.value = x.preco; i.placeholder = 'R$/' + x.un;
   i.setAttribute('aria-label', `Preço por ${x.un}, ${x.nome}, em reais`);
   d.append(n, i, el('output', 'c')); return d;
 }));
@@ -696,6 +788,14 @@ function linhasDeBloco(chaves) { // recria só quando muda o conjunto de blocos,
   for (const k of chaves) if ($('pBloco_' + k).value !== precoBloco[k]) $('pBloco_' + k).value = precoBloco[k];
 }
 
+function mostrarPintura(g, usa) {
+  const on = g.pintura !== 'sem', dentro = on && g.pintura !== 'e', fora = on && g.pintura !== 'i';
+  $('campoPintura').hidden = !on; $('campoPinInt').hidden = !dentro; $('campoPinExt').hidden = !fora; $('campoProdTeto').hidden = !(g.teto > 0);
+  if (on) for (const [id, lado, ver] of [['pinProdInt', 'int', dentro], ['pinProdTeto', 'teto', dentro], ['pinProdExt', 'ext', fora]])
+    if (ver) $(id).placeholder = porDia(horasPintura(lado, {...g, [id]: 0})[0]);
+  const falta = [dentro && !usa('int') && 'interno', fora && !usa('ext') && 'externo'].filter(Boolean);
+  $('avisoPintura').textContent = falta.length ? `Nenhuma parede tem reboco ${falta.join(' nem ')}, por isso ${falta.length > 1 ? 'elas ficaram' : 'esse lado ficou'} fora da pintura. Escolha os lados em Chapisco e reboco.` : '';
+}
 function atualizar() {
   lerGrupo();
   for (const id in LISTAS) linhas(id); // marca na tela os campos inválidos do grupo aberto
@@ -704,13 +804,15 @@ function atualizar() {
     espInt: campo($('espInt'), 5), espExt: campo($('espExt'), 5),
     prodInt: campo($('prodInt'), .1), prodExt: campo($('prodExt'), .1),
     pedreiros: campo($('pedreiros'), 1), serventes: campo($('serventes')), verga: $('verga').value,
-    transpasse: campo($('transpasse')), bdi: campo($('bdi'))};
+    transpasse: campo($('transpasse')), bdi: campo($('bdi')),
+    ...dadosPintura(id => $(id).value, (id, min, vazio) => vazio && !$(id).value.trim() ? ($(id).setAttribute('aria-invalid', 'false'), 0) : campo($(id), min))};
   campo($('prod'), .1);
   const num = (t, min = 0) => { const n = ler({value: String(t)}); return n >= min ? n : NaN; };
   const ds = grupos.map(g => ({...geral, bloco: g.bloco, reboco: g.reboco, prod: num(prodBloco[g.bloco], .1),
     ...Object.fromEntries(Object.entries(g.listas).map(([id, ls]) => [id, ls.map(l => l.map((x, i) => i < 3 ? num(x) : x))]))}));
   const varios = ds.length > 1, usa = lado => ds.some(d => FACES[d.reboco][lado]);
   $('campoInt').hidden = !usa('int'); $('campoExt').hidden = !usa('ext'); $('dicaReboco').hidden = !(usa('int') || usa('ext'));
+  mostrarPintura(geral, usa);
   const ruim = ds.findIndex(d => ['paredes', 'vaos', 'concreto', 'prod'].some(k => [d[k]].flat(2).some(Number.isNaN)));
   let aviso = '';
   if (Object.values(geral).some(Number.isNaN)) aviso = 'Preencha os campos marcados com um número válido.';
@@ -739,7 +841,11 @@ function atualizar() {
   põe('rVerga', () => fmt(t.verga) + ' m');
   põe('rContra', () => fmt(t.contra) + ' m');
   $('avisoVerga').textContent = temVerga && t.maiorVao > VAO_PRE ? `Há vão de ${fmt(t.maiorVao)} m. Peça o dimensionamento dessa verga ao responsável técnico: o consumo aqui pode ser insuficiente.` : '';
-  $('foraDaConta').textContent = foraDaConta(temVerga);
+  const temPint = ok && t.areaPintura > 0;
+  $('foraDaConta').textContent = foraDaConta(temVerga, temPint);
+  $('linhaPintura').hidden = !temPint;
+  põe('rPintura', () => fmt(t.areaPintura) + ' m²');
+  $('dPintura').textContent = temPint ? t.pint.map(x => `${NOME_LADO[x.lado]} ${fmt(x.area)}`).join(' + ') : '';
   põe('rArgReb', () => fmt(t.chapisco + t.massa, 3) + ' m³');
   põe('qCimento', () => plural(t.sacos, 'saco') + ' de 50 kg');
   $('itemCal').hidden = !(ok && t.calKg > 0);
@@ -764,14 +870,14 @@ function atualizar() {
   $('dParede').textContent = temArea ? `parede média: ${fmt(compMedio)} m, ${fmt(r.liquida / n)} m²` : '';
   $('dFiada').textContent = temArea ? `numa parede de ${fmt(compMedio)} m; cada fiada sobe ${fmt(fiada * 100, 1)} cm` : '';
   $('tPrazo').textContent = varios ? 'Prazo da obra toda, em meias diárias' : 'Prazo, em meias diárias';
-  põe('mDias', () => plural(t.dias, 'dia'));
-  const etapas = ok ? [['paredes', t.diasParede], ['vergas', t.diasVerga], ['reboco', t.diasReboco]].filter(e => e[1] >= .05) : [];
+  põe('mDias', () => plural(t.dias + t.diasPint, 'dia'));
+  const etapas = ok ? [['paredes', t.diasParede], ['vergas', t.diasVerga], ['reboco', t.diasReboco], ['pintura', t.diasPintExato]].filter(e => e[1] >= .05) : [];
   $('dDias').textContent = etapas.length > 1 ? etapas.map(([n, x]) => `${n} ${fmt(x, 1)}`).join(' + ') : '';
 
   const precos = Object.fromEntries(['Cimento', 'Cal', 'Areia'].map(k => [k, campo($('p' + k))]));
   precos.extras = Object.fromEntries(Object.keys(ITENS_VERGA).map(k => [k, campo($('p' + k))]));
   precos.blocos = Object.fromEntries(chaves.map(k => [k, campo($('pBloco_' + k))]));
-  const diaria = {ped: campo($('diaPed')), serv: campo($('diaServ'))};
+  const diaria = {ped: campo($('diaPed')), serv: campo($('diaServ')), pin: geral.pintura === 'sem' ? 0 : campo($('diaPin'))};
   const c = ok ? custos(t, geral, precos, diaria) : null;
   const valor = x => c && Number.isFinite(x) ? reais(x) : '–';
   for (const k of chaves) {
@@ -789,6 +895,9 @@ function atualizar() {
   $('cMateriais').textContent = valor(c?.materiais);
   $('linhaMO').hidden = !comMO();
   $('cMO').textContent = valor(c?.mo);
+  $('tMO').textContent = temPint ? 'Mão de obra da alvenaria' : 'Mão de obra';
+  $('linhaMOPint').hidden = !(comMO() && temPint);
+  $('cMOPint').textContent = valor(c?.moPint);
   const temBdi = geral.bdi > 0;
   $('linhaCusto').hidden = $('linhaBdi').hidden = !temBdi;
   $('cCusto').textContent = valor(c?.total);
@@ -843,8 +952,16 @@ function listarGrupos() {
   $('removerGrupo').hidden = grupos.length < 2;
 }
 
-const qtdExtra = (k, n) => ITENS_VERGA[k].un === 'barra' ? plural(n, 'barra') : `${fmt(n)} ${ITENS_VERGA[k].un}`;
-const foraDaConta = temVerga => `Não inclui frete, ${temVerga ? '' : 'vergas, '}telas de amarração nem pintura.`;
+const qtdExtra = (k, n) => /^(barra|folha)$/.test(ITENS_VERGA[k].un) ? plural(n, ITENS_VERGA[k].un) : `${fmt(n)} ${ITENS_VERGA[k].un}` + (ITENS_VERGA[k].un === 'L' && n > 0 ? ` (${emLatas(n)})` : '');
+function emLatas(litros) {
+  const n = Math.round(litros / GALAO), latas = Math.floor(n / 5), galoes = n % 5;
+  return [latas && plural(latas, 'lata') + ' de 18 L', galoes && `${galoes} ${galoes > 1 ? 'galões' : 'galão'} de 3,6 L`].filter(Boolean).join(' + ');
+}
+const NOME_LADO = {int: 'paredes de dentro', teto: 'teto', ext: 'paredes de fora'};
+const foraDaConta = (temVerga, temPintura) => {
+  const itens = ['frete', !temVerga && 'vergas', 'telas de amarração', !temPintura && 'pintura'].filter(Boolean);
+  return `Não inclui ${itens.slice(0, -1).join(', ')} nem ${itens.at(-1)}.`;
+};
 const comMO = () => $('mo').value === 'sim';
 const plural = (n, nome) => `${fmt(n)} ${nome}${n <= 1 ? '' : 's'}`;
 function custos(t, d, p, diaria, comMao = comMO()) {
@@ -857,7 +974,9 @@ function custos(t, d, p, diaria, comMao = comMO()) {
   c.materiais = cent(soma + c.Cimento + c.Cal + c.Areia);
   c.porDia = d.pedreiros * diaria.ped + d.serventes * diaria.serv;
   c.mo = cent(t.dias * c.porDia);
-  c.total = comMao ? cent(c.materiais + c.mo) : c.materiais;
+  c.porDiaPint = t.diasPint > 0 ? cent(d.pintores * (diaria.pin + t.servPint * diaria.serv)) : 0;
+  c.moPint = cent(t.diasPint * c.porDiaPint);
+  c.total = comMao ? cent(c.materiais + c.mo + c.moPint) : c.materiais;
   c.bdi = cent(c.total * d.bdi / 100);
   c.preco = cent(c.total + c.bdi);
   return c;
@@ -938,6 +1057,21 @@ function montarPassos(t, ds, c, diaria) {
       if (t.calKg > 0) lista.push(['Cal total', `${parcelas(temCal ? kg(t.assentCal) : '', 'cal', 1)} = ${kg(t.calKg)}, ou ${sacosCal}`]);
       lista.push(['Areia total', `${parcelas(fmt(t.assentAreia), 'areia', 2)} = ${fmt(t.areia)} m³`]);
     }
+    if (t.areaPintura > 0) {
+      const q = t.pintQtd, a = Object.fromEntries(t.pint.map(x => [x.lado, x.area])), dentro = (a.int || 0) + (a.teto || 0), sobra = perda(g.perdaPin), dem = g.demaos === 2 ? '' : ` × ${g.demaos} ÷ 2 demãos`;
+      const conta = (partes, un, total, compra) => { const x = partes.filter(Boolean); return `${x.length > 1 && sobra ? `(${x.join(' + ')})` : x.join(' + ')}${sobra} = ${fmt(total, un === 'folhas' ? 1 : 2)} ${un}, arredondado para ${compra}`; };
+      const igual = (conta, total) => conta === total ? total + ' m²' : `${conta} = ${total} m²`;
+      const vezes = (area, coef) => area && coef ? `${fmt(area)} × ${fmt(coef, 4)}` : '';
+      for (const [k, lado, nome] of [['pinInt', 'int', 'por dentro'], ['pinExt', 'ext', 'por fora']]) if (t[k] > 0)
+        lista.push([`Paredes a pintar ${nome}`, igual(ds.map((d, i) => t.rs[i][k] > 0 ? (FACES[d.reboco][lado] > 1 ? FACES[d.reboco][lado] + ' × ' : '') + fmt(t.rs[i].bruta - t.rs[i].desconto) : '').filter(Boolean).join(' + '), fmt(t[k]))]);
+      if (a.teto) lista.push(['Pintura por dentro, com o teto', `${fmt(a.int || 0)} + ${fmt(a.teto)} = ${fmt(dentro)} m²`]);
+      lista.push(['Selador, uma demão', conta([vezes(dentro, PINTURA.int.selador), vezes(a.ext, PINTURA.ext.selador)], 'L', q.selador, qtdExtra('Selador', t.extras.Selador))]);
+      if (q.cor) lista.push(['Massa corrida', conta([vezes(dentro, PINTURA.int.massa[g.massaInt])], 'kg', q.cor, qtdExtra('MassaCor', t.extras.MassaCor))]);
+      if (q.acr) lista.push(['Massa acrílica', conta([vezes(a.ext, PINTURA.ext.massa[g.massaExt])], 'kg', q.acr, qtdExtra('MassaAcr', t.extras.MassaAcr))]);
+      if (q.lixa) lista.push(['Lixa', conta([vezes(dentro, PINTURA.int.lixa[g.massaInt]), vezes(a.ext, PINTURA.ext.lixa[g.massaExt])], 'folhas', q.lixa, qtdExtra('Lixa', t.extras.Lixa))]);
+      if (q.dentro) lista.push(['Tinta por dentro, duas demãos e retoque'.replace('duas', g.demaos === 2 ? 'duas' : 'três'), conta([vezes(dentro, TINTA_M2[g.tintaInt]) + dem], 'L', q.dentro, qtdExtra('Tinta' + g.tintaInt, t.extras['Tinta' + g.tintaInt]))]);
+      if (q.fora) lista.push(['Tinta por fora, duas demãos e retoque'.replace('duas', g.demaos === 2 ? 'duas' : 'três'), conta([vezes(a.ext, TINTA_M2.Ext) + dem], 'L', q.fora, qtdExtra('TintaExt', t.extras.TintaExt))]);
+    }
     if (!Number.isNaN(c.materiais)) lista.push(['Custo dos materiais', [...Object.values(c.blocos), c.Cimento, ...(t.calKg > 0 ? [c.Cal] : []), c.Areia, ...Object.values(c.extras).filter(x => x !== 0)].map(reais).join(' + ') + ` = ${reais(c.materiais)}`, 'custo']);
     if (comMO()) {
       const partes = [];
@@ -948,9 +1082,14 @@ function montarPassos(t, ds, c, diaria) {
         if (f.ext) partes.push(`${fmt(a)} ÷ ${fmt(d.prodExt)}`);
       });
       if (temVerga) lista.push(['Dias das vergas, pelo mais demorado', `pedreiro ${fmt(t.hVerga[0], 1)} h, servente ${fmt(t.hVerga[1], 1)} h, em dias de ${HORAS_DIA} h para a equipe = ${fmt(t.diasVerga)}`, 'custo']);
-      lista.push(['Dias de trabalho', `(${partes.join(' + ')}) ÷ ${plural(g.pedreiros, 'pedreiro')}${temVerga ? ` + ${fmt(t.diasVerga)}` : ''} = ${fmt(t.diasParede + t.diasReboco + t.diasVerga)}, arredondado para ${plural(t.dias, 'dia')}`, 'custo']);
-      if (!Number.isNaN(c.mo)) lista.push(['Mão de obra', `${fmt(t.dias)} × (${fmt(g.pedreiros)} × ${reais(diaria.ped)} + ${fmt(g.serventes)} × ${reais(diaria.serv)}) = ${reais(c.mo)}`, 'custo']);
-      if (!Number.isNaN(c.total)) lista.push([g.bdi ? 'Custo total' : 'Total', `${reais(c.materiais)} + ${reais(c.mo)} = ${reais(c.total)}`, 'custo']);
+      lista.push([t.areaPintura ? 'Dias de trabalho da alvenaria' : 'Dias de trabalho', `(${partes.join(' + ')}) ÷ ${plural(g.pedreiros, 'pedreiro')}${temVerga ? ` + ${fmt(t.diasVerga)}` : ''} = ${fmt(t.diasParede + t.diasReboco + t.diasVerga)}, arredondado para ${plural(t.dias, 'dia')}`, 'custo']);
+      if (!Number.isNaN(c.mo)) lista.push([t.areaPintura ? 'Mão de obra da alvenaria' : 'Mão de obra', `${fmt(t.dias)} × (${fmt(g.pedreiros)} × ${reais(diaria.ped)} + ${fmt(g.serventes)} × ${reais(diaria.serv)}) = ${reais(c.mo)}`, 'custo']);
+      if (t.areaPintura > 0) {
+        const partes = t.pint.map(x => `${fmt(x.area)} ÷ ${fmt(HORAS_DIA / x.horas)}`).join(' + ');
+        lista.push(['Dias da pintura', `(${partes}) ÷ ${g.pintores === 1 ? '1 pintor' : fmt(g.pintores) + ' pintores'} = ${fmt(t.diasPintExato)}, arredondado para ${plural(t.diasPint, 'dia')}`, 'custo']);
+        if (!Number.isNaN(c.moPint)) lista.push(['Mão de obra da pintura', `${fmt(t.diasPint)} × ${fmt(g.pintores)} × (${reais(diaria.pin)} + ${fmt(t.servPint, 3)} × ${reais(diaria.serv)} do servente) = ${reais(c.moPint)}`, 'custo']);
+      }
+      if (!Number.isNaN(c.total)) lista.push([g.bdi ? 'Custo total' : 'Total', `${reais(c.materiais)} + ${reais(c.mo)}${t.areaPintura ? ` + ${reais(c.moPint)}` : ''} = ${reais(c.total)}`, 'custo']);
     }
     if (g.bdi && !Number.isNaN(c.preco)) lista.push(['Preço ao cliente, com BDI', `${reais(c.total)} + ${fmt(g.bdi)}% = ${reais(c.preco)}`, 'custo']);
   }
@@ -971,7 +1110,7 @@ function comparar(dados, precos, diaria) {
   });
   const lados = chaves.map(bloco => {
     if (!dados) return null;
-    const preco = ler({value: precoBloco[bloco]}), d = {...dados, bloco, prod: ler({value: prodBloco[bloco]})}, t = totais([d]);
+    const preco = ler({value: precoBloco[bloco]}), d = {...dados, pintura: 'sem', teto: 0, bloco, prod: ler({value: prodBloco[bloco]})}, t = totais([d]);
     return {...t, qtd: t.blocos[bloco], preco, prod: d.prod, custo: custos(t, d, {...precos, blocos: {[bloco]: preco}}, diaria)};
   });
   const valor = n => Number.isFinite(n) ? reais(n) : '–', num = (n, un) => Number.isFinite(n) ? fmt(n) + un : '–';
@@ -1020,7 +1159,8 @@ function comprasPorFase(t, g, chaves, preco) {
       cimento: verga.cimento + t.concreto * CONCRETO.cimento, cal: verga.cal, areia: verga.areia + t.concreto * CONCRETO.areia},
     {nome: 'Alvenaria', usa: t.liquida > 0, blocos: true, cimento: t.assentCimento - verga.cimento, cal: t.assentCal - verga.cal, areia: t.assentAreia - verga.areia},
     {nome: 'Chapisco e reboco', usa: t.areaReboco > 0, cimento: t.chapisco * CHAPISCO.cimento + t.massa * MASSA.cimento, cal: t.massa * MASSA.cal,
-      areia: t.chapisco * CHAPISCO.areia + t.massa * MASSA.areia}].filter(f => f.usa);
+      areia: t.chapisco * CHAPISCO.areia + t.massa * MASSA.areia},
+    {nome: 'Pintura', usa: t.areaPintura > 0, extras: true, pintura: true}].filter(f => f.usa);
   const soma = {cimento: 0, cal: 0, areia: 0}, compra = {cimento: x => cima(x / SACO_KG), cal: x => cima(x / SACO_CAL_KG), areia: x => Math.round(x * 100) / 100};
   for (const f of fases) {
     f.itens = [];
@@ -1031,7 +1171,7 @@ function comprasPorFase(t, g, chaves, preco) {
       const antes = compra[k](soma[k]), depois = compra[k](soma[k] += f[k]), qtd = cent(depois - antes);
       add(nome, qtd, un === 'saco' ? plural(qtd, 'saco') : `${fmt(qtd)} ${un}`, cent(cent(depois * preco(id)) - cent(antes * preco(id))));
     }
-    if (f.extras) for (const k in t.extras) if (t.extras[k] > 0) add(ITENS_VERGA[k].nome, t.extras[k], qtdExtra(k, t.extras[k]), cent(t.extras[k] * preco(k)));
+    if (f.extras) for (const k in t.extras) if (t.extras[k] > 0 && !!ITENS_VERGA[k].pintura === !!f.pintura) add(ITENS_VERGA[k].nome, t.extras[k], qtdExtra(k, t.extras[k]), cent(t.extras[k] * preco(k)));
     f.valor = cent(f.itens.reduce((s, i) => s + i.valor, 0));
   }
   return fases;
@@ -1083,8 +1223,8 @@ function montarLista(t, c, ds, diaria, chaves) {
   if (cliente) { // sem custos, BDI, equipe nem conta
     const servicos = servicosDaObra(t, ds), nota = oQueInclui(t);
     const preco = reais(c.preco);
-    folha('Orçamento de alvenaria', [['Serviço', 'Quantidade'], ...servicos, ['Preço total', preco]], nota);
-    return enviar(['*Orçamento de alvenaria*', ...cab, '', ...servicos.map(s => `• ${s[0]}: ${s[1]}`), '', `*Preço total: ${preco}*`, '', nota]);
+    folha('Orçamento de ' + tituloObra(t), [['Serviço', 'Quantidade'], ...servicos, ['Preço total', preco]], nota);
+    return enviar([`*Orçamento de ${tituloObra(t)}*`, ...cab, '', ...servicos.map(s => `• ${s[0]}: ${s[1]}`), '', `*Preço total: ${preco}*`, '', nota]);
   }
 
   if (porFase) {
@@ -1110,8 +1250,9 @@ function montarLista(t, c, ds, diaria, chaves) {
   ].map(([nome, id, un]) => ({nome, un, qtd: $('q' + id).textContent.replace(/ de \d+ (kg|m)$/, ''),
     preco: reais(ler($('p' + id))), custo: $('c' + id).textContent}));
   if (mo) itens.push({nome: `Mão de obra (${plural(g.pedreiros, 'pedreiro')}, ${plural(g.serventes, 'servente')})`, un: 'dia', qtd: plural(t.dias, 'dia'), preco: reais(c.porDia), custo: reais(c.mo)});
-  const titulo = mo ? 'Custos da alvenaria' : cotar ? 'Lista para cotação' : 'Lista de materiais';
-  cab.push('Alvenaria: ' + fmt(t.liquida) + ' m²' + (t.areaReboco ? `. Chapisco e reboco: ${fmt(t.areaReboco)} m²` : '') + (t.verga ? `. Vergas: ${fmt(t.verga + t.contra)} m` : ''));
+  if (mo && t.diasPint) itens.push({nome: `Pintura (${g.pintores === 1 ? '1 pintor' : fmt(g.pintores) + ' pintores'}, com parte do servente)`, un: 'dia', qtd: plural(t.diasPint, 'dia'), preco: reais(c.porDiaPint), custo: reais(c.moPint)});
+  const titulo = mo ? 'Custos da ' + tituloObra(t) : cotar ? 'Lista para cotação' : 'Lista de materiais';
+  cab.push('Alvenaria: ' + fmt(t.liquida) + ' m²' + (t.areaReboco ? `. Chapisco e reboco: ${fmt(t.areaReboco)} m²` : '') + (t.verga ? `. Vergas: ${fmt(t.verga + t.contra)} m` : '') + (t.areaPintura ? `. Pintura: ${fmt(t.areaPintura)} m²` : ''));
   const nota = mo ? 'Uso interno. Valores de referência, sem frete.' : cotar ? 'Por favor, informe o preço de cada item e o frete.' : 'Preços de referência, sem frete nem mão de obra.';
   const fim = cotar ? [['Total', 'R$ __________']] : g.bdi ? [['Custo total', reais(c.total)], [`BDI (${fmt(g.bdi)}%)`, reais(c.bdi)], ['Preço ao cliente', reais(c.preco)]] : [['Total', reais(c.total)]];
   enviar(['*' + titulo + '*', ...cab, '',
@@ -1131,16 +1272,21 @@ function servicosDaObra(t, ds) {
   const s = ds.map((d, i) => [`Alvenaria${ds.length > 1 ? ', ' + nomeGrupo(i) : ''}: ${nomeBloco(BLOCOS[d.bloco]).toLowerCase()}`, fmt(t.rs[i].liquida) + ' m²']);
   if (t.areaReboco) s.push(['Chapisco e reboco', fmt(t.areaReboco) + ' m²']);
   if (t.verga) s.push([t.contra ? 'Vergas e contravergas' : 'Vergas', fmt(t.verga + t.contra) + ' m']);
+  for (const x of t.pint) {
+    const massa = x.lado === 'ext' ? ds[0].massaExt : ds[0].massaInt;
+    s.push([`Pintura, ${NOME_LADO[x.lado]}: selador, ${massa ? (x.lado === 'ext' ? 'massa acrílica' : 'massa corrida') + ' e ' : ''}tinta acrílica ${x.lado === 'ext' ? 'premium' : {Eco: 'econômica', Std: 'standard', Pre: 'premium'}[ds[0].tintaInt]}, ${ds[0].demaos === 2 ? 'duas' : 'três'} demãos`.replace('selador, tinta', 'selador e tinta'), fmt(x.area) + ' m²']);
+  }
   return s;
 }
-const oQueInclui = t => (comMO() ? 'Inclui materiais e mão de obra. ' : 'Inclui só os materiais. ') + foraDaConta(t.verga > 0);
+const oQueInclui = t => (comMO() ? 'Inclui materiais e mão de obra. ' : 'Inclui só os materiais. ') + foraDaConta(t.verga > 0, t.areaPintura > 0);
+const tituloObra = t => t.areaPintura > 0 ? 'alvenaria e pintura' : 'alvenaria';
 function normalizarProposta(p) { // null se não há nada preenchido
   const n = Object.fromEntries(PROPOSTA.filter(k => typeof p?.[k] === 'string' && p[k].trim()).map(k => [k, p[k]]));
   return Object.keys(n).length ? n : null;
 }
 const lerProposta = () => normalizarProposta(Object.fromEntries(PROPOSTA.map(k => [k, $(k).value])));
 let daProposta = null; // última conta válida: {t, ds, c}
-const prazoPrevisto = t => { const n = Math.ceil(t.dias); return `${n} ${n > 1 ? 'dias' : 'dia'} de trabalho`; };
+const prazoPrevisto = t => { const n = Math.ceil(t.dias + t.diasPint); return `${n} ${n > 1 ? 'dias' : 'dia'} de trabalho`; };
 const validade = () => { const e = $('propValidade'); return e.value.trim() ? /^[1-9]\d*$/.test(e.value.trim()) ? Number(e.value) : NaN : 15; };
 function conferirProposta(t, ds, c) {
   const pronta = t && t.liquida > 0 && Number.isFinite(c.preco), dias = validade(), avisos = [];
@@ -1165,7 +1311,7 @@ function montarProposta({t, ds, c}) {
   const el = (tag, texto, pai = f) => { const e = document.createElement(tag); e.textContent = texto; pai.append(e); return e; };
   const dado = (nome, texto) => { if (texto) el('p', nome + texto).className = 'texto'; };
   f.replaceChildren();
-  el('h1', 'Proposta de serviços de alvenaria');
+  el('h1', 'Proposta de serviços de ' + tituloObra(t));
   dado('', v('propEmpresa')); dado('', v('propDoc')); dado('', v('propContato'));
   el('h2', 'Cliente e obra');
   dado('Cliente: ', v('obraCliente') || '______________________________'); dado('Obra: ', v('obraNome')); dado('Endereço: ', v('propLocal'));
@@ -1176,6 +1322,7 @@ function montarProposta({t, ds, c}) {
   el('p', oQueInclui(t));
   el('h2', 'Preço total: ' + reais(c.preco));
   dado('Prazo: ', v('propPrazo') || (comMO() ? prazoPrevisto(t) + ', a contar do início do serviço' : 'a combinar'));
+  if (t.areaPintura && t.areaReboco && comMO() && !v('propPrazo')) dado('', 'A pintura começa depois da cura do reboco, cerca de 28 dias, que não estão contados no prazo.');
   dado('Pagamento: ', v('propPagamento') || 'a combinar');
   dado('Validade desta proposta: ', fim.toLocaleDateString('pt-BR'));
   if (v('propObs')) { el('h2', 'Observações'); dado('', v('propObs')); }
@@ -1209,7 +1356,7 @@ function normalizarMedicao(m) { // null se não há nada anotado
 }
 const somaValor = itens => cent(itens.reduce((s, i) => s + i.valor, 0));
 const dataBR = d => /^\d{4}-\d\d-\d\d$/.test(d) ? d.split('-').reverse().join('/') : '';
-function etapasDaObra(t, ds, mo) {
+function etapasDaObra(t, ds, {mo, moPint}) {
   const e = new Map(), varios = Object.keys(t.blocos).length > 1;
   const add = (k, nome, un, qtd, dias) => { const x = e.get(k) || {k, nome, un, qtd: 0, dias: 0}; x.qtd += qtd; x.dias += dias; e.set(k, x); };
   ds.forEach((d, i) => add('alv_' + d.bloco, 'Alvenaria' + (varios ? `, ${BLOCOS[d.bloco].tipo} ${medidas(BLOCOS[d.bloco]).replaceAll(' ', '')}` : ''), 'm²', t.rs[i].liquida, t.rs[i].diasParede));
@@ -1219,13 +1366,15 @@ function etapasDaObra(t, ds, mo) {
     add('rebInt', 'Chapisco e reboco interno', 'm²', lado * f.int, lado * f.int / d.prodInt / d.pedreiros);
     add('rebExt', 'Chapisco e reboco externo', 'm²', lado * f.ext, lado * f.ext / d.prodExt / d.pedreiros);
   });
-  const lista = [...e.values()].map(x => ({...x, qtd: cent(x.qtd)})).filter(x => x.qtd > 0), dias = lista.reduce((s, x) => s + x.dias, 0);
-  for (const x of lista) x.sugerido = cent(mo * x.dias / dias / x.qtd);
+  for (const x of t.pint) add('pin_' + x.lado, 'Pintura, ' + NOME_LADO[x.lado], 'm²', x.area, x.dias);
+  const lista = [...e.values()].map(x => ({...x, qtd: cent(x.qtd)})).filter(x => x.qtd > 0), daPintura = x => x.k.startsWith('pin_');
+  const dias = pin => lista.reduce((s, x) => s + (daPintura(x) === pin ? x.dias : 0), 0), soma = {true: dias(true), false: dias(false)};
+  for (const x of lista) x.sugerido = cent((daPintura(x) ? moPint : mo) * x.dias / soma[daPintura(x)] / x.qtd);
   return lista;
 }
 // Junta o previsto, o que já foi medido e o que está digitado. Etapa medida que saiu do orçamento continua na lista.
-function contaMedicao(t, ds, mo, medida = medicao) {
-  const lista = etapasDaObra(t, ds, mo);
+function contaMedicao(t, ds, c, medida = medicao) {
+  const lista = etapasDaObra(t, ds, c);
   for (const i of medida.fechadas.flatMap(x => x.itens)) {
     let x = lista.find(y => y.k === i.k);
     if (!x) lista.push(x = {k: i.k, nome: i.nome, un: i.un, qtd: 0, sugerido: i.preco, fora: true});
@@ -1245,7 +1394,7 @@ function contaMedicao(t, ds, mo, medida = medicao) {
 }
 let etapasNaTela = [];
 function montarMedicao(t, ds, c) {
-  const lista = etapasNaTela = t ? contaMedicao(t, ds, c.mo) : [], onde = $('medEtapas');
+  const lista = etapasNaTela = t ? contaMedicao(t, ds, c) : [], onde = $('medEtapas');
   const chaves = lista.map(x => x.k + x.nome).join();
   if (onde.dataset.chaves !== chaves) { // recria só quando mudam as etapas, para não perder o foco
     onde.dataset.chaves = chaves;
@@ -1403,6 +1552,7 @@ function dadosDaObra(d) {
   const c = {...camposIniciais, ...d.campos}, p = {...precosIniciais, ...d.precos};
   const geral = {verga: c.verga, prodInt: numero(p.prodInt, .1), prodExt: numero(p.prodExt, .1), traco: numero(c.traco, 1), pedreiros: numero(c.pedreiros, 1)};
   for (const k of ['cal', 'junta', 'perda', 'perdaArg', 'espInt', 'espExt', 'serventes', 'transpasse']) geral[k] = numero(c[k]);
+  Object.assign(geral, dadosPintura(id => String(c[id]), (id, min, vazio) => vazio && !String(c[id]).trim() ? 0 : numero(c[id], min)));
   const ds = d.grupos.map(g => ({...geral, bloco: g.bloco, reboco: g.reboco, prod: numero(p['prod_' + g.bloco], .1),
     ...Object.fromEntries(Object.entries(g.listas).map(([id, ls]) => [id, ls.map(l => l.map((x, i) => i < 3 ? numero(x) : x))]))}));
   return ds.some(x => Object.values(x).flat(2).some(Number.isNaN)) ? null : ds;
@@ -1515,7 +1665,7 @@ function compararReal(t, c, chaves) {
     const dias = positivo($('realDias').value) + (temReb ? positivo($('realDiasReb').value) : 0);
     if (positivo($('realDias').value) && (!temReb || positivo($('realDiasReb').value)) && Number.isFinite(c.mo) && c.mo > 0) {
       const mo = Math.round(dias * c.porDia * 100) / 100, dif = fmt((mo / c.mo - 1) * 100, 0);
-      linhasReal.push(['Mão de obra', reais(c.mo), reais(mo), (mo > c.mo && dif !== '0' ? '+' : '') + (dif === '-0' ? '0' : dif) + '%']);
+      linhasReal.push([t.areaPintura ? 'Mão de obra, sem pintura' : 'Mão de obra', reais(c.mo), reais(mo), (mo > c.mo && dif !== '0' ? '+' : '') + (dif === '-0' ? '0' : dif) + '%']);
     }
   }
   tabela($('linhasReal'), linhasReal);
@@ -1702,9 +1852,9 @@ function aplicarImportacao(trocar) {
 // ---- Obras salvas neste navegador ----
 // Preço ou produção igual ao inicial não é salvo, para que uma atualização da tabela SINAPI no arquivo continue valendo.
 const CHAVE_ANTIGA = 'calculadora-alvenaria', CHAVE_V2 = 'calculadora-alvenaria-obras', CHAVE = 'calculadora-alvenaria-grupos';
-const SIMPLES = ['junta', 'perda', 'perdaArg', 'cal', 'traco', 'lista', 'compA', 'compB', 'bdi', 'verga', 'transpasse', 'espInt', 'espExt', 'mo', 'pedreiros', 'serventes'];
+const SIMPLES = ['junta', 'perda', 'perdaArg', 'cal', 'traco', 'lista', 'compA', 'compB', 'bdi', 'verga', 'transpasse', 'espInt', 'espExt', 'mo', 'pedreiros', 'serventes', ...CAMPOS_PINTURA];
 const LISTAS = {paredes: parede, vaos: vao, concreto: pilarViga};
-const COM_PRECO = {cimento: 'pCimento', cal: 'pCal', areia: 'pAreia', diaPed: 'diaPed', diaServ: 'diaServ', prodInt: 'prodInt', prodExt: 'prodExt',
+const COM_PRECO = {cimento: 'pCimento', cal: 'pCal', areia: 'pAreia', diaPed: 'diaPed', diaServ: 'diaServ', diaPin: 'diaPin', prodInt: 'prodInt', prodExt: 'prodExt',
   ...Object.fromEntries(Object.keys(ITENS_VERGA).map(k => ['preco' + k, 'p' + k]))};
 const EXEMPLO = {versao: 3, nome: 'Obra 1', campos: {verga: 'pre'}, grupos: [{nome: 'Paredes', bloco: 'ceramico', reboco: 'sem', listas: {paredes: [['4', '2,8'], ['3', '2,8'], ['4', '2,8'], ['3', '2,8']], vaos: [['0,8', '2,1', '1'], ['1,2', '1,2', '1']], concreto: []}}]};
 function precosAtuais() {
@@ -1796,9 +1946,9 @@ function resumoDaObra(bruta) {
   if (!t || !(t.liquida > 0) || t.rs.some(x => x.desconto + x.estrutura > x.bruta)) return r;
   const p = {...precosIniciais, ...d.precos}, c = {...camposIniciais, ...d.campos}, n = k => numero(p[k]);
   const precos = {Cimento: n('cimento'), Cal: n('cal'), Areia: n('areia'), extras: Object.fromEntries(Object.keys(ITENS_VERGA).map(k => [k, n('preco' + k)])), blocos: Object.fromEntries(Object.keys(t.blocos).map(k => [k, n(k)]))};
-  const conta = custos(t, {...ds[0], bdi: numero(c.bdi)}, precos, {ped: n('diaPed'), serv: n('diaServ')}, c.mo === 'sim');
+  const conta = custos(t, {...ds[0], bdi: numero(c.bdi)}, precos, {ped: n('diaPed'), serv: n('diaServ'), pin: n('diaPin')}, c.mo === 'sim');
   r.preco = conta.preco;
-  const etapas = contaMedicao(t, ds, conta.mo, m);
+  const etapas = contaMedicao(t, ds, conta, m);
   if (etapas.some(x => x.menor || Number.isNaN(x.exec) || Number.isNaN(x.preco))) return r;
   r.agora = somaValor(etapas); r.falta = cent(etapas.reduce((s, x) => s + x.falta, 0));
   if (r.falta > 0) r.velhos = precosAntigos(d.precos, d.precosEm, t, c.mo === 'sim').length;
@@ -1842,13 +1992,13 @@ function normalizarDatas(o) {
   return e.length ? Object.fromEntries(e) : null;
 }
 function precosAntigos(precos, em, t, comMao) { // só os que entram nesta obra
-  const usados = [...Object.keys(t.blocos), 'cimento', ...(t.calKg > 0 ? ['cal'] : []), 'areia', ...Object.keys(t.extras).filter(k => t.extras[k] > 0).map(k => 'preco' + k), ...(comMao ? ['diaPed', 'diaServ'] : [])];
+  const usados = [...Object.keys(t.blocos), 'cimento', ...(t.calKg > 0 ? ['cal'] : []), 'areia', ...Object.keys(t.extras).filter(k => t.extras[k] > 0).map(k => 'preco' + k), ...(comMao ? ['diaPed', 'diaServ', ...(t.areaPintura > 0 ? ['diaPin'] : [])] : [])];
   return usados.map(k => {
     const base = precos[k] === undefined || String(precos[k]) === precosIniciais[k] ? PRECO_TABELA : PRECO_SEM_DATA, data = em?.[k] > base ? em[k] : base;
     return {k, data, dias: Math.round((Date.parse(hojeISO()) - Date.parse(data)) / 864e5)};
   }).filter(x => x.dias > DIAS_PRECO);
 }
-const nomePreco = k => ({cimento: 'cimento', cal: 'cal', areia: 'areia', diaPed: 'diária do pedreiro', diaServ: 'diária do servente'})[k] || (BLOCOS[k] ? nomeBloco(BLOCOS[k]).replace('Bloco', 'bloco') : (ITENS_VERGA[k.slice(5)].curto || ITENS_VERGA[k.slice(5)].nome).replace(/^./, c => c.toLowerCase()));
+const nomePreco = k => ({cimento: 'cimento', cal: 'cal', areia: 'areia', diaPed: 'diária do pedreiro', diaServ: 'diária do servente', diaPin: 'diária do pintor'})[k] || (BLOCOS[k] ? nomeBloco(BLOCOS[k]).replace('Bloco', 'bloco') : (ITENS_VERGA[k.slice(5)].curto || ITENS_VERGA[k.slice(5)].nome).replace(/^./, c => c.toLowerCase()));
 function avisarPrecos(t) {
   const acabou = medicao.fechadas.length && etapasNaTela.length && etapasNaTela.every(x => x.falta === 0); // obra executada: o preço já não importa
   velhos = t && !acabou ? precosAntigos(precosAtuais(), precosEm, t, comMO()) : [];
@@ -1934,7 +2084,7 @@ function marca(bruta) {
   const vaoCheio = l => [...l.slice(0, 3), l[3] === 'porta' || l[3] === 'janela' ? l[3] : tipoDoVao(ler({value: String(l[1] ?? '')}))];
   return JSON.stringify(ordenado({nome: d.nome, cliente: d.cliente, real: cheios(d.real), usados: cheios(d.real?.blocos),
     medicao: d.medicao || undefined, proposta: d.proposta || undefined, precosEm: d.precosEm || undefined, // ausentes quando vazias, para a marca de obras antigas não mudar
-    campos: Object.fromEntries(SIMPLES.map(id => [id, String(d.campos[id] ?? camposIniciais[id])])),
+    campos: Object.fromEntries(SIMPLES.map(id => [id, String(d.campos[id] ?? camposIniciais[id])]).filter(([id, v]) => !CAMPOS_PINTURA.includes(id) || v !== camposIniciais[id])),
     precos: Object.fromEntries(Object.entries(d.precos).filter(([k, v]) => k in precosIniciais && String(v) !== precosIniciais[k])),
     grupos: d.grupos.map(g => ({...g, listas: {...g.listas, vaos: g.listas.vaos.map(vaoCheio)}}))}));
 }
@@ -2169,7 +2319,7 @@ const vazias = () => ({paredes: [['', '2,8']], vaos: [], concreto: []});
 $('nova').onclick = () => { // mantém preços, equipe e traço; troca as medidas
   const antes = estado(), d = comEquipe(antes); salvar();
   abrirAba('orcamento');
-  novaObra({...d, real: null, medicao: null, proposta: {...d.proposta, propLocal: '', propPrazo: '', propObs: ''}, nome: 'Obra ' + (Object.keys(banco.obras).length + 1), cliente: '', grupoAtual: 0, grupos: d.grupos.slice(0, 1).map(g => ({...g, listas: vazias()}))});
+  novaObra({...d, campos: {...d.campos, teto: ''}, real: null, medicao: null, proposta: {...d.proposta, propLocal: '', propPrazo: '', propObs: ''}, nome: 'Obra ' + (Object.keys(banco.obras).length + 1), cliente: '', grupoAtual: 0, grupos: d.grupos.slice(0, 1).map(g => ({...g, listas: vazias()}))});
   $('msgObra').textContent = d === antes ? '' : 'Obra nova com os índices da sua equipe. Veja na aba Obra, em Real × previsto.';
 };
 $('duplicar').onclick = () => { const d = estado(); novaObra({...d, real: null, medicao: null, nome: (d.nome.trim() || 'Obra sem nome') + ' (cópia)'}); };
