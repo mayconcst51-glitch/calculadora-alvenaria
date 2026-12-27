@@ -84,8 +84,8 @@ dd{margin:0;white-space:nowrap;font-weight:600;text-align:right;font-variant-num
 @media(max-width:480px){#realizado table{font-size:13px}#realizado :is(th,td){padding-left:6px!important}#realizado tr>:first-child{padding-left:0!important}}
 [hidden]{display:none!important}
 #obras{margin-bottom:8px}
-#lembrete,#repetidas,#precosVelhos{border:1px solid #c98a4b;background:#fdf6ee;border-radius:8px;padding:12px;margin-top:12px}
-#lembrete p,#repetidas p,#precosVelhos p{margin:0 0 8px}
+#lembrete,#repetidas,#precosVelhos,#recebida{border:1px solid #c98a4b;background:#fdf6ee;border-radius:8px;padding:12px;margin-top:12px}
+#lembrete p,#repetidas p,#precosVelhos p,#recebida p{margin:0 0 8px}
 #repetidas fieldset{border:0;border-top:1px solid #e6d3bd;margin:0;padding:12px 0;min-width:0}
 #repetidas legend{font-weight:600;padding:0;overflow-wrap:anywhere;float:left;width:100%}
 #repetidas legend+*{clear:both}
@@ -179,6 +179,8 @@ input[type=file]{height:auto;padding:8px}
   <div id="lembrete" role="status" hidden><p id="textoLembrete"></p><button type="button" id="adiarCopia">Lembrar depois</button></div>
   <div id="repetidas" role="group" aria-label="Obras repetidas" tabindex="-1" hidden><p id="textoRepetidas"></p><div id="listaRepetidas"></div>
     <div class="botoes"><button type="button" id="usarRepetidas">Aplicar</button><button type="button" id="cancelarRepetidas">Cancelar</button></div></div>
+  <div id="recebida" role="group" aria-label="Obra do Levanta" tabindex="-1" hidden><p id="textoRecebida"></p><p class="nota" id="notaRecebida"></p>
+    <div class="botoes"><button type="button" id="recebidaMedidas">Atualizar as medidas</button><button type="button" id="recebidaNova">Criar obra</button><button type="button" id="recebidaNao">Cancelar</button></div></div>
   <details id="resumo"><summary>Resumo de todas as obras</summary>
     <p class="nota" id="resumoVazio">Nenhuma obra lançada ainda. O exemplo não entra no resumo.</p>
     <dl id="resumoTotais"></dl><ul id="listaResumo"></ul>
@@ -2941,6 +2943,53 @@ $('usarRepetidas').onclick = () => {
   $('msgObra').textContent = [feitas.copia && `${feitas.copia} ${feitas.copia > 1 ? 'substituídas' : 'substituída'} (a versão anterior está na lixeira)`, feitas.duas && `${feitas.duas} com as duas versões`, feitas.aqui && `${feitas.aqui} sem mudança`].filter(Boolean).join(', ') + '.';
 };
 
+// ---- Obra que chega pelo link do Levanta ----
+// O link pode vir de qualquer pessoa: só entra o que tem o formato esperado, e só depois que a pessoa confirma.
+let recebida = null;
+function lerLink(hash) {
+  const p = /^#levanta=([\w-]{1,60000})$/.exec(hash); if (!p) return null;
+  const exigir = ok => { if (!ok) throw Error('link'); };
+  const [v, id, nome, falta, gs] = JSON.parse(new TextDecoder('utf-8', {fatal: true}).decode(Uint8Array.from(atob(p[1].replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))));
+  const medida = s => { exigir(typeof s === 'string' && /^\d{1,3},\d\d$/.test(s)); return s; }, lista = (l, f) => { exigir(Array.isArray(l) && l.length <= 400); return l.map(f); };
+  exigir(v === 1 && /^o\w{4,40}$/.test(id) && typeof nome === 'string' && Array.isArray(gs) && gs.length > 0 && gs.length <= 4);
+  return {id, nome: nome.trim().slice(0, 80) || 'Levantamento', falta: Number(falta) > 0, grupos: gs.map(([n, bloco, reboco, paredes, vaos]) => {
+    exigir(typeof n === 'string' && Object.hasOwn(BLOCOS, bloco) && Object.hasOwn(FACES, reboco));
+    return {nome: n.slice(0, 40), bloco, reboco, listas: {concreto: [], paredes: lista(paredes, ([c, a]) => [medida(c), medida(a)]),
+      vaos: lista(vaos, ([l, a, q, t]) => { exigir(/^\d{1,3}$/.test(q) && ['porta', 'janela'].includes(t)); return [medida(l), medida(a), q, t]; })}};
+  })};
+}
+function fecharRecebida() { recebida = null; $('recebida').hidden = true; }
+function receberLink() {
+  if (!location.hash.startsWith('#levanta=')) return;
+  const hash = location.hash; history.replaceState(null, '', location.pathname + location.search); // recarregar a página não pergunta de novo
+  try { recebida = lerLink(hash); } catch { recebida = null; }
+  if (!recebida) { $('msgObra').textContent = 'O link do Levanta não abriu. No Levanta, toque de novo em Calcular valores ou salve o arquivo da obra.'; return; }
+  salvar();
+  const n = s => Number(s.replace(',', '.')), existe = banco.obras[recebida.id], vaos = recebida.grupos.flatMap(g => g.listas.vaos), quantos = t => vaos.filter(x => x[3] === t).reduce((s, x) => s + Number(x[2]), 0), diz = (q, um, varios) => `${q} ${q === 1 ? um : varios}`;
+  $('textoRecebida').textContent = `Do Levanta: “${recebida.nome}”. ` + recebida.grupos.map(g => `${g.nome}: ${fmt(g.listas.paredes.reduce((s, p) => s + n(p[0]), 0), 1)} m`).join('; ') + `. ${diz(quantos('porta'), 'porta', 'portas')} e ${diz(quantos('janela'), 'janela', 'janelas')}.`;
+  $('notaRecebida').textContent = [recebida.falta && 'O levantamento tem pendências: trate o valor como estimativa.', existe && `Essa obra já existe aqui, como “${existe.nome?.trim() || 'Obra sem nome'}”. Atualizar troca só as medidas e os blocos; preços, cliente e medição continuam. A versão anterior vai para a lixeira.`].filter(Boolean).join(' ');
+  $('recebidaMedidas').hidden = !existe; $('recebidaNova').textContent = existe ? 'Criar outra obra' : 'Criar obra';
+  $('recebida').hidden = false; $('recebida').focus();
+}
+$('recebidaNao').onclick = () => { fecharRecebida(); $('msgObra').textContent = 'Nada mudou nas suas obras.'; };
+$('recebidaNova').onclick = () => { // como em Nova: mantém preços, equipe e traço
+  if (!recebida) return;
+  const r = recebida, d = comEquipe(estado()); salvar(); fecharRecebida(); abrirAba('orcamento');
+  const id = banco.obras[r.id] || lixeira()[r.id] ? novoId() : r.id;
+  abrirObra(id, {...d, campos: {...d.campos, teto: '', cerL: '', cerA: '', cerVao: ''}, real: null, medicao: null, proposta: {...d.proposta, propLocal: '', propPrazo: '', propObs: ''}, nome: r.nome, cliente: '', grupoAtual: 0, grupos: r.grupos});
+  $('msgObra').textContent = `“${r.nome}” criada com as medidas do Levanta. Confira os preços e a pintura antes de usar o valor.`;
+};
+$('recebidaMedidas').onclick = () => {
+  if (!recebida) return;
+  const r = recebida; salvar(); const local = banco.obras[r.id]; fecharRecebida(); if (!local) return;
+  lixeira()[novoId()] = {obra: {...local, nome: (local.nome?.trim() || 'Obra sem nome') + ' (versão anterior)'}, em: Date.now(), troca: true}; gravar();
+  const antes = normalizar(local).grupos, mesmo = g => antes.find(x => x.nome === g.nome); // reboco, pilares e grupos criados aqui continuam
+  const grupos = [...r.grupos.map(g => { const a = mesmo(g); return a ? {...g, reboco: a.reboco, listas: {...g.listas, concreto: a.listas.concreto}} : g; }), ...antes.filter(a => !r.grupos.some(g => g.nome === a.nome))];
+  abrirAba('orcamento'); abrirObra(r.id, {...normalizar(local), grupos, grupoAtual: 0});
+  $('msgObra').textContent = 'Medidas atualizadas. A versão anterior está na lixeira.';
+};
+addEventListener('hashchange', receberLink);
+
 // ---- Entrega de arquivos: no arquivo local usa o navegador; publicada no claude.ai, usa o recurso de download de lá ----
 const publicada = !!window.claude?.use;
 let downloads = null;
@@ -3034,6 +3083,7 @@ document.addEventListener('input', e => { if (!e.target.id.startsWith('imp') && 
   mudou();
 } });
 iniciar();
+receberLink();
 // Página publicada: uma versão nova recarrega a tela; sem armazenamento, devolve o que estava digitado.
 window.claude?.hot?.snapshot?.(() => ({id: atual, obra: estado(), base: sinc.base[atual]}));
 window.claude?.hot?.ready?.(x => {
