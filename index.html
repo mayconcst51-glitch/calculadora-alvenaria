@@ -34,6 +34,11 @@ button{height:44px;font:inherit;color:#245740;background:#fff;border:1px solid #
 .p{grid-template-columns:1fr 1fr 44px}
 .v{grid-template-columns:1fr 1fr 1fr 44px}
 .linha button{padding:0}
+.lado{--cor:#525b50;border-left:5px solid var(--cor);padding:2px 0 2px 12px;margin:14px 0}
+.lado.ext,.selo.ext{--cor:#245740}.lado.int,.selo.int{--cor:#1c5a8c}
+.cabLado{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-bottom:8px;font-size:14px}
+.selo{display:inline-block;background:var(--cor,#525b50);color:#fff;font-size:13px;font-weight:600;border-radius:4px;padding:2px 8px;overflow-wrap:anywhere}
+.lado .botoes{margin-top:0}
 .vt{grid-template-columns:1fr 1fr .8fr 1.5fr 44px}
 @media(max-width:480px){.vt{grid-template-columns:1fr 1fr 1fr 44px}.linha.vt select{grid-area:2/1/3/4}.linha.vt{margin-bottom:14px}.cab.vt .so-largo{display:none}}
 .par{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px;align-items:end}
@@ -206,13 +211,19 @@ input[type=file]{height:auto;padding:8px}
     <div class="botoes"><button type="button" id="novoGrupo">+ Grupo</button><button type="button" id="removerGrupo">Remover grupo</button></div>
     <p class="nota" id="dicaGrupo">Cada grupo tem seu bloco, paredes, vãos, pilares e reboco. Exemplo: Externas e Internas. O resultado soma todos.</p>
   </div>
-  <label for="bloco">Bloco ou tijolo</label>
+  <label for="bloco">Bloco ou tijolo <span class="selo seloGrupo" hidden></span></label>
   <select id="bloco" aria-describedby="avisoMedidas"></select>
   <p class="nota aviso-medidas" id="avisoMedidas">Confira as medidas com o fornecedor: elas variam de fábrica para fábrica e mudam a quantidade.</p>
   <h3>Paredes</h3>
-  <div class="cab p"><span>Comprimento (m)</span><span>Altura (m)</span></div>
-  <div id="paredes"></div>
-  <button type="button" id="addParede">+ Parede</button>
+  <p class="nota" id="somaGrupos" hidden></p>
+  <div id="ladosAntes"></div>
+  <div id="ladoAberto">
+    <div class="cabLado" id="cabAberto" hidden></div>
+    <div class="cab p"><span>Comprimento (m)</span><span>Altura (m)</span></div>
+    <div id="paredes"></div>
+    <button type="button" id="addParede">+ Parede</button>
+  </div>
+  <div id="ladosDepois"></div>
   <details id="importar">
     <summary>Importar projeto (DXF, IFC ou tabela)</summary>
     <p class="nota dica">As medidas entram no grupo que está aberto. O arquivo é lido aqui no aparelho e não é enviado.</p>
@@ -246,11 +257,11 @@ input[type=file]{height:auto;padding:8px}
     <p class="nota msg" id="impMsg" role="status"></p>
     <div class="botoes" id="impAcoes" hidden><button type="button" id="impTrocar">Substituir as atuais</button><button type="button" id="impSomar">Somar às atuais</button></div>
   </details>
-  <h3>Portas e janelas a descontar</h3>
+  <h3>Portas e janelas a descontar <span class="selo seloGrupo" hidden></span></h3>
   <div class="cab vt"><span>Largura (m)</span><span>Altura (m)</span><span>Qtd.</span><span class="so-largo">Tipo</span></div>
   <div id="vaos"></div>
   <button type="button" id="addVao">+ Vão</button>
-  <h3>Pilares e vigas a descontar</h3>
+  <h3>Pilares e vigas a descontar <span class="selo seloGrupo" hidden></span></h3>
   <p class="nota dica">Pilar: largura × altura. Viga: comprimento × altura. Não conte duas vezes o encontro dos dois.</p>
   <div class="cab v"><span>Larg./comp. (m)</span><span>Altura (m)</span><span>Qtd.</span></div>
   <div id="concreto"></div>
@@ -817,6 +828,63 @@ function abrirGrupo(i) {
   $('removerGrupo').textContent = 'Remover grupo';
   doBloco();
 }
+// As paredes dos outros grupos aparecem na mesma tabela e podem ser corrigidas ali, sem trocar de grupo.
+const ladoDe = nome => /intern/i.test(nome) ? 'int' : /extern/i.test(nome) ? 'ext' : '';
+function somaParedes(ls) {
+  let m = 0, a = 0;
+  for (const [c, h] of ls) { const x = ler({value: String(c)}), y = ler({value: String(h)}); if (x > 0) { m += x; if (y > 0) a += x * y; } }
+  return {m, a};
+}
+function cabecalhoLado(onde, i) {
+  const ls = grupos[i].listas.paredes, {m, a} = somaParedes(ls), selo = document.createElement('span');
+  selo.className = 'selo ' + ladoDe(nomeGrupo(i)); selo.textContent = nomeGrupo(i);
+  onde.replaceChildren(selo, `${plural(ls.length, 'parede')}, ${fmt(m)} m, ${fmt(a)} m²`);
+}
+function outrosLados() {
+  const varios = grupos.length > 1, antes = $('ladosAntes'), depois = $('ladosDepois');
+  $('ladoAberto').className = varios ? 'lado ' + ladoDe(nomeGrupo(gi)) : '';
+  $('cabAberto').hidden = $('somaGrupos').hidden = !varios;
+  for (const s of document.querySelectorAll('.seloGrupo')) { s.hidden = !varios; s.className = 'selo seloGrupo ' + ladoDe(nomeGrupo(gi)); s.textContent = varios ? nomeGrupo(gi) : ''; }
+  if (varios) {
+    cabecalhoLado($('cabAberto'), gi);
+    $('somaGrupos').textContent = `Todas as paredes: ${fmt(grupos.reduce((s, g) => s + somaParedes(g.listas.paredes).m, 0))} m em ${grupos.length} grupos. O resultado soma todos.`;
+  }
+  // refaz só quando muda algo que não foi digitado aqui, para não perder o foco
+  const quer = JSON.stringify(grupos.map((g, i) => i === gi ? i : g.listas.paredes.map(l => [String(l[0] ?? ''), String(l[1] ?? '')])));
+  const caixas = () => [...antes.children, ...depois.children];
+  const tem = JSON.stringify(grupos.map((g, i) => i === gi ? i : (caixas().find(c => c.dataset.g === String(i))?.lerLado() ?? null)));
+  if (quer !== tem || caixas().length !== grupos.length - 1) {
+    antes.replaceChildren(); depois.replaceChildren();
+    grupos.forEach((g, i) => { if (i !== gi) (i < gi ? antes : depois).append(caixaLado(i)); });
+  }
+  for (const c of caixas()) { cabecalhoLado(c.firstChild, Number(c.dataset.g)); c.querySelectorAll('input').forEach(e => campo(e)); }
+}
+function caixaLado(i) {
+  const g = grupos[i], el = (tag, classe = '', texto = '') => { const e = document.createElement(tag); e.className = classe; e.textContent = texto; return e; };
+  const botao = (texto, f) => { const b = el('button', '', texto); b.type = 'button'; b.onclick = f; return b; };
+  const d = el('div', 'lado ' + ladoDe(nomeGrupo(i))), cab = el('div', 'cab p'), corpo = el('div'), pe = el('div', 'botoes');
+  d.dataset.g = i;
+  d.lerLado = () => [...corpo.children].map(l => [...l.querySelectorAll('input')].map(e => e.value));
+  cab.append(el('span', '', 'Comprimento (m)'), el('span', '', 'Altura (m)'));
+  g.listas.paredes.forEach((v, n) => {
+    const l = el('div', 'linha p');
+    ['Comprimento', 'Altura'].forEach((nome, k) => {
+      const e = document.createElement('input');
+      e.inputMode = 'decimal'; e.value = v[k] ?? ''; e.setAttribute('aria-label', `${nome} da parede ${n + 1} (m), ${nomeGrupo(i)}`);
+      e.addEventListener('input', () => g.listas.paredes[n][k] = e.value);
+      l.append(e);
+    });
+    const x = botao('×', () => { g.listas.paredes.splice(n, 1); mudou(); });
+    x.setAttribute('aria-label', `Remover parede ${n + 1}, ${nomeGrupo(i)}`);
+    l.append(x); corpo.append(l);
+  });
+  pe.append(botao('+ Parede', () => {
+    g.listas.paredes.push(['', '2,8']); mudou();
+    document.querySelector(`.lado[data-g="${i}"] .linha:last-child input`)?.focus();
+  }), botao('Ver bloco, portas e janelas', () => { lerGrupo(); abrirGrupo(i); mudou(); $('grupo').focus(); }));
+  d.append(el('div', 'cabLado'), cab, corpo, pe);
+  return d;
+}
 function linhasDeBloco(chaves) { // recria só quando muda o conjunto de blocos, para não perder o foco
   const onde = $('itensBlocos');
   if (onde.dataset.chaves !== chaves.join()) {
@@ -848,6 +916,7 @@ function mostrarPintura(g, usa) {
 }
 function atualizar() {
   lerGrupo();
+  outrosLados();
   mostrarCeramica();
   for (const id in LISTAS) linhas(id); // marca na tela os campos inválidos do grupo aberto
   const geral = {cal: campo($('cal')), traco: campo($('traco'), 1),
@@ -1044,7 +1113,7 @@ for (const [i, k] of ABAS.entries()) {
   };
 }
 function listarGrupos() {
-  $('grupo').replaceChildren(...grupos.map((g, i) => new Option(nomeGrupo(i), i)));
+  $('grupo').replaceChildren(...grupos.map((g, i) => new Option(grupos.length > 1 ? `${nomeGrupo(i)} (${i + 1} de ${grupos.length}), ${fmt(somaParedes(g.listas.paredes).m)} m` : nomeGrupo(i), i)));
   $('grupo').value = gi;
   $('removerGrupo').hidden = grupos.length < 2;
 }
